@@ -1,0 +1,64 @@
+name: Bug report
+description: Something in Plato does not work as it should.
+labels: ["bug"]
+body:
+  - type: checkboxes
+    id: latest
+    attributes:
+      label: Versions
+      options:
+        - label: I use the latest Zotero 10 and the latest Plato release.
+          required: true
+  - type: input
+    id: zotero
+    attributes:
+      label: Zotero version
+      description: Help → About Zotero.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: Windows 11 24H2
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. ...
+        2. ...
+    validations:
+      required: true
+  - type: textarea
+    id: build-facts
+    attributes:
+      label: Output of `plato-sidecar build-facts` (optional)
+      description: >-
+        Plato's search engine prints what it was built from. Inside your Zotero data directory, open a terminal under
+        `plato/sidecar-payload/<the newest folder>/assets/sidecar/` for your platform and paste the line it prints:
+        Windows (`x86_64-pc-windows-msvc`): `.\plato-sidecar.exe build-facts`;
+        Linux (`x86_64-unknown-linux-gnu`): `./plato-sidecar build-facts`;
+        macOS (`aarch64-apple-darwin`): `./plato-sidecar build-facts`.
+      render: text
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `plato doctor --data-dir <your Zotero data directory>` (only if you have the `plato` command line)
+      render: text
+  - type: textarea
+    id: debug-output
+    attributes:
+      label: Zotero debug output
+      description: >-
+        Turn off other plugins. In Zotero, use Help → Debug Output Logging → Enable, reproduce the problem, then
+        Help → Debug Output Logging → View Output, and paste it here. Remove secrets and personal paths before you paste.
+      render: text

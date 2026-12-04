@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Plato in your research, please cite it as below. The CC-BY-4.0 licence applies only to the documentation in this archive."
+type: software
+title: "Platonic Search"
+version: 0.0.1
+date-released: 2026-12-04
+repository-code: https://github.com/Platoverse/Platonic-Search
+abstract: >-
+  Hypothesize, abstract, test, and analyze data in your reference manager's
+  (Zotero) research library.
+authors:
+  - alias: tahaarauf
+    given-names: "Taha"
+    family-names: "Rauf"
+keywords:
+  - Zotero
+  - reproducibility
+  - empirical research
+  - research software
+  - version control
+  - hybrid search
+license: CC-BY-4.0
