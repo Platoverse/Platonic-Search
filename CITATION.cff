@@ -3,7 +3,7 @@ message: "If you use Plato in your research, please cite it as below. The CC-BY-
 type: software
 title: "Platonic Search"
 version: 0.0.1
-date-released: 2026-12-04
+date-released: 2026-12-05
 repository-code: https://github.com/Platoverse/Platonic-Search
 abstract: >-
   Hypothesize, abstract, test, and analyze data in your reference manager's

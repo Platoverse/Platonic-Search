@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One-command uninstaller for Plato on macOS and Linux.
-# Removes the `plato` CLI binary and/or the Platonic Search Zotero plugin while
+# One-command uninstaller for Platonic Search on macOS and Linux.
+# Removes the Platonic CLI (`platonic`) binary and/or the Platonic Search Zotero plugin while
 # preserving your Zotero library and plato.db data.
 #
 # Usage:
@@ -10,7 +10,7 @@
 set -euo pipefail
 
 PROG="plato-uninstall"
-DEFAULT_ADDON_ID="plato@tahaarauf.github.io"
+DEFAULT_ADDON_ID="plato@platoverse.github.io"
 ADDON_ID="${PLATO_ADDON_ID:-$DEFAULT_ADDON_ID}"
 
 CLI_ONLY=0
@@ -40,17 +40,17 @@ usage_error() {
 
 print_usage() {
   cat <<'EOF'
-Uninstall Plato (the `plato` CLI and the Platonic Search Zotero plugin).
+Uninstall Platonic Search (the Platonic CLI `platonic` and the Platonic Search Zotero plugin).
 Your Zotero library and plato.db data are preserved.
 
 Usage:
   uninstall.sh [OPTIONS]
 
 Options:
-  --cli-only           Remove only the `plato` CLI binary
+  --cli-only           Remove only the Platonic CLI (`platonic`) binary
   --plugin-only        Remove only the Platonic Search Zotero plugin (.xpi)
   --profile <name>     Target Zotero profile name or directory path
-  --bin-dir <dir>      Directory containing the `plato` binary (default: ~/.local/bin)
+  --bin-dir <dir>      Directory containing the `platonic` binary (default: ~/.local/bin)
   --dry-run            Show planned removals without deleting any files
   -h, --help           Show this help message and exit
 EOF
@@ -277,7 +277,7 @@ is_plato_owned_bin() {
     local link_target=""
     link_target=$(readlink "$target" 2>/dev/null || true)
     case "$link_target" in
-      *Platonic-Search*|*plato@*|*plato-cli-*|*rust-sidecar*|*/plato.app/*)
+      *Platonic-Search*|*plato@*|*platonic-cli-*|*plato-cli-*|*rust-sidecar*|*/plato.app/*)
         return 0
         ;;
     esac
@@ -293,7 +293,7 @@ is_plato_owned_bin() {
     local ver=""
     ver=$("$target" --version 2>/dev/null | head -n 1 || true)
     case "$ver" in
-      "plato "[0-9]*)
+      "platonic "[0-9]*|"plato "[0-9]*)
         return 0
         ;;
     esac
@@ -314,7 +314,7 @@ plato_supports_subcommand() {
 }
 
 uninstall_zotero_plugin() {
-  local plato_bin="${BIN_DIR}/plato"
+  local plato_bin="${BIN_DIR}/platonic"
   local profile_dir=""
   profile_dir=$(resolve_zotero_profile_optional "$PROFILE_ARG" || true)
 
@@ -351,7 +351,7 @@ uninstall_zotero_plugin() {
       cmd+=(--profile "$PROFILE_ARG")
     fi
     if "${cmd[@]+"${cmd[@]}"}"; then
-      say "removed Platonic Search plugin via 'plato plugin uninstall'"
+      say "removed Platonic Search plugin via 'platonic plugin uninstall'"
       if is_zotero_running "$profile_dir"; then
         warn "Zotero appears to be running. Please restart Zotero to finish unloading Platonic Search."
       fi
@@ -384,7 +384,7 @@ uninstall_zotero_plugin() {
 }
 
 uninstall_cli_binary() {
-  local plato_bin="${BIN_DIR}/plato"
+  local plato_bin="${BIN_DIR}/platonic"
 
   if [ -e "$plato_bin" ] || [ -L "$plato_bin" ]; then
     if ! is_plato_owned_bin "$plato_bin"; then
@@ -396,14 +396,14 @@ uninstall_cli_binary() {
     if [ -e "$plato_bin" ] || [ -L "$plato_bin" ]; then
       say "dry run: would remove ${plato_bin}"
     else
-      say "dry run: plato CLI not found at ${plato_bin}"
+      say "dry run: Platonic CLI not found at ${plato_bin}"
     fi
     return 0
   fi
 
   if [ -x "$plato_bin" ] && plato_supports_subcommand "$plato_bin" self uninstall-path; then
     if "$plato_bin" self uninstall-path --bin-dir "$BIN_DIR" >/dev/null 2>&1; then
-      say "cleaned user PATH via 'plato self uninstall-path'"
+      say "cleaned user PATH via 'platonic self uninstall-path'"
     fi
   fi
 
@@ -411,7 +411,7 @@ uninstall_cli_binary() {
     rm -f -- "$plato_bin"
     say "removed ${plato_bin}"
   else
-    say "plato CLI not found at ${plato_bin}"
+    say "Platonic CLI not found at ${plato_bin}"
   fi
 }
 

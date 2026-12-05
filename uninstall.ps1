@@ -1,5 +1,5 @@
-# One-command uninstaller for Plato on Windows x64.
-# Removes the `plato` CLI binary, its user PATH entry, and/or the Platonic Search
+# One-command uninstaller for Platonic Search on Windows x64.
+# Removes the Platonic CLI (`platonic`) binary, its user PATH entry, and/or the Platonic Search
 # Zotero plugin while preserving your Zotero library and plato.db data.
 #
 # Usage:
@@ -20,7 +20,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $script:Prog = 'plato-uninstall'
-$script:AddonId = if ($env:PLATO_ADDON_ID) { $env:PLATO_ADDON_ID } else { 'plato@tahaarauf.github.io' }
+$script:AddonId = if ($env:PLATO_ADDON_ID) { $env:PLATO_ADDON_ID } else { 'plato@platoverse.github.io' }
 
 function Write-Info {
     param([string]$Message)
@@ -259,7 +259,7 @@ if (-not $BinDir) {
     }
 }
 
-$platoExe = Join-Path $BinDir 'plato.exe'
+$platoExe = Join-Path $BinDir 'platonic.exe'
 
 if (-not $CliOnly) {
     $profileDir = Resolve-ZoteroProfileOptional -Requested $ProfileName
@@ -290,7 +290,7 @@ if (-not $CliOnly) {
                 }
                 & $platoExe @delegateArgs
                 if ($LASTEXITCODE -eq 0) {
-                    Write-Info "removed Platonic Search plugin via 'plato.exe plugin uninstall'"
+                    Write-Info "removed Platonic Search plugin via 'platonic.exe plugin uninstall'"
                     $delegated = $true
                     if (Test-ZoteroRunning -ProfileDir $profileDir) {
                         Write-UninstallerWarning 'Zotero appears to be running. Please restart Zotero to finish unloading Platonic Search.'
@@ -333,13 +333,13 @@ if (-not $PluginOnly) {
         if (Test-Path -LiteralPath $platoExe) {
             Write-Info "dry run: would remove $platoExe and clean user PATH entry for $BinDir"
         } else {
-            Write-Info "dry run: plato CLI not found at $platoExe"
+            Write-Info "dry run: Platonic CLI not found at $platoExe"
         }
     } else {
         if (Test-PlatoSubcommand -PlatoExe $platoExe -Group 'self' -Verb 'uninstall-path') {
             & $platoExe 'self' 'uninstall-path' '--bin-dir' $BinDir 2>&1 | Out-Null
             if ($LASTEXITCODE -eq 0) {
-                Write-Info "cleaned user PATH via 'plato.exe self uninstall-path'"
+                Write-Info "cleaned user PATH via 'platonic.exe self uninstall-path'"
             }
         }
 
@@ -349,7 +349,7 @@ if (-not $PluginOnly) {
             Remove-Item -LiteralPath $platoExe -Force
             Write-Info "removed $platoExe"
         } else {
-            Write-Info "plato CLI not found at $platoExe"
+            Write-Info "Platonic CLI not found at $platoExe"
         }
 
         $managedMarker = Join-Path $BinDir '.plato-managed.json'

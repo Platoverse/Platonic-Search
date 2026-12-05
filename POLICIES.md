@@ -4,9 +4,9 @@
 
 These surfaces are public. A release that changes one in a breaking way says so first in its notes, with what to do:
 
-- the `plato` command line, including its JSON output
+- the Platonic CLI (`platonic`), including its JSON output
 - the HTTP API under `/plato/api/v1/` on Zotero's local server
-- the MCP tool names in the `plato` namespace
+- the Platonic MCP tool names (`platonic_*`) and resource URIs (`platonic://`)
 - the layout of each item's history and of the local index
 - the address of the update manifest
 
@@ -20,7 +20,7 @@ separate from the product's version.
 Releases are published in the public repository `Platoverse/Platonic-Search`. Each release carries:
 
 - the XPI
-- the standalone `plato` CLI archives (`plato-cli-v<version>-x86_64-pc-windows-msvc.zip`, `plato-cli-v<version>-x86_64-unknown-linux-gnu.tar.gz`, `plato-cli-v<version>-aarch64-apple-darwin.tar.gz`)
+- the standalone Platonic CLI archives (`platonic-cli-v<version>-x86_64-pc-windows-msvc.zip`, `platonic-cli-v<version>-x86_64-unknown-linux-gnu.tar.gz`, `platonic-cli-v<version>-aarch64-apple-darwin.tar.gz`)
 - the third-party notices of every bundled component (`THIRD-PARTY-NOTICES.txt`)
 - a SHA256SUMS of the release's other files, which `sha256sum -c` reads
 
@@ -32,7 +32,7 @@ rolling prerelease named `release`, which each release updates, and the XPI's up
 | Tier | Platform | What it means |
 | --- | --- | --- |
 | 1 | Windows x64 | The search engine for Windows x64 is built by the release workflow (`dist`), its Rust tests run on a Windows runner (`rust-windows-gnullvm`, `test-windows`), and the whole add-on has been run in Zotero on Windows. |
-| 2 | Linux x64 | The search engine for Linux x64 is built by the release workflow (`dist-linux-x64`, max `GLIBC_2.28`), its Rust tests run on a Linux runner (`rust`), and the slim add-on (`37.25 MiB`, opt-in reranker, zero orphan processes on exit) has been live-verified on Linux x64 in Zotero `10.0.8` and `11.0-beta.7+14c988cdf`. |
+| 2 | Linux x64 | The search engine for Linux x64 is built by the release workflow (`dist-linux-x64`, max `GLIBC_2.28`), its Rust tests run on a Linux runner (`rust`), and the slim add-on (`37.25 MiB`, opt-in reranker, zero orphan processes on exit) has been live-verified on Linux x64 in Zotero. |
 | 3 | macOS on Apple silicon | The search engine for macOS on Apple silicon is built by the release workflow, its Rust tests run on a macOS runner, and no one has yet run the whole add-on on a real Mac. |
 
 ## Zotero

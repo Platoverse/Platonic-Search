@@ -7,7 +7,7 @@ body:
     attributes:
       label: Versions
       options:
-        - label: I use the latest Zotero 10 and the latest Plato release.
+        - label: I use the latest Zotero and the latest Plato release.
           required: true
   - type: input
     id: zotero
@@ -52,7 +52,7 @@ body:
   - type: textarea
     id: doctor
     attributes:
-      label: Output of `plato doctor --data-dir <your Zotero data directory>` (only if you have the `plato` command line)
+      label: Output of `platonic doctor --data-dir <your Zotero data directory>` (only if you have the Platonic CLI)
       render: text
   - type: textarea
     id: debug-output

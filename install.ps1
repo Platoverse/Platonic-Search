@@ -1,5 +1,5 @@
-# One-command installer for Plato on Windows x64.
-# Installs both the standalone `plato` CLI and the Platonic Search Zotero plugin
+# One-command installer for Platonic Search on Windows x64.
+# Installs both the standalone Platonic CLI (`platonic`) and the Platonic Search Zotero plugin
 # after fail-closed SHA256SUMS verification.
 #
 # Usage:
@@ -121,7 +121,7 @@ function Find-VersionFromSums {
         [Parameter(Mandatory = $true)][string]$SumsPath,
         [Parameter(Mandatory = $true)][string]$Triple
     )
-    $prefix = 'plato-cli-v'
+    $prefix = 'platonic-cli-v'
     $suffix = "-$Triple.zip"
     foreach ($rawLine in [System.IO.File]::ReadAllLines($SumsPath)) {
         $line = $rawLine.TrimEnd("`r")
@@ -463,7 +463,7 @@ function Test-AddonAlreadyEnabled {
 
 function Clear-AddonStartupCache {
     param([Parameter(Mandatory = $true)][string]$ProfileDir)
-    # Zotero 10 inherits Gecko 140's extensions.startupScanScopes = 0, so an intact
+    # Zotero inherits Gecko 140's extensions.startupScanScopes = 0, so an intact
     # addonStartup.json.lz4 causes startup to skip <profile>\extensions\. Removing
     # the cache while Zotero is closed forces Gecko to regenerate it and rescan.
     $cachePath = Join-Path $ProfileDir 'addonStartup.json.lz4'
@@ -601,13 +601,13 @@ function Install-CliArchive {
         New-Item -ItemType Directory -Path $TargetBinDir -Force | Out-Null
     }
 
-    $targetExe = Join-Path $TargetBinDir 'plato.exe'
-    $stageExe = Join-Path $TargetBinDir ('.plato.exe.tmp.' + [System.Guid]::NewGuid().ToString('N'))
+    $targetExe = Join-Path $TargetBinDir 'platonic.exe'
+    $stageExe = Join-Path $TargetBinDir ('.platonic.exe.tmp.' + [System.Guid]::NewGuid().ToString('N'))
 
     $zip = [System.IO.Compression.ZipFile]::OpenRead($ArchivePath)
     try {
         $wantedEntry = $null
-        $preferred = "$ArchiveFolder/plato.exe"
+        $preferred = "$ArchiveFolder/platonic.exe"
         foreach ($entry in $zip.Entries) {
             $norm = $entry.FullName -replace '\\', '/'
             if ($norm.Contains('..') -or $norm.StartsWith('/')) { continue }
@@ -616,13 +616,13 @@ function Install-CliArchive {
                 break
             }
             if ($null -eq $wantedEntry -and
-                ($norm.Equals('plato.exe', [System.StringComparison]::OrdinalIgnoreCase) -or
-                 $norm.EndsWith('/plato.exe', [System.StringComparison]::OrdinalIgnoreCase))) {
+                ($norm.Equals('platonic.exe', [System.StringComparison]::OrdinalIgnoreCase) -or
+                 $norm.EndsWith('/platonic.exe', [System.StringComparison]::OrdinalIgnoreCase))) {
                 $wantedEntry = $entry
             }
         }
         if ($null -eq $wantedEntry -or $wantedEntry.Length -le 0) {
-            throw "$($script:Prog): verified CLI archive did not contain a valid 'plato.exe' binary"
+            throw "$($script:Prog): verified CLI archive did not contain a valid 'platonic.exe' binary"
         }
 
         $inStream = $wantedEntry.Open()
@@ -649,12 +649,12 @@ function Install-CliArchive {
         throw
     }
 
-    Write-Info "installed plato CLI to $targetExe"
+    Write-Info "installed Platonic CLI to $targetExe"
 
     if (Test-PlatoSubcommand -PlatoExe $targetExe -Group 'self' -Verb 'install-path') {
         & $targetExe 'self' 'install-path' '--bin-dir' $TargetBinDir 2>&1 | Out-Null
         if ($LASTEXITCODE -eq 0) {
-            Write-Info "configured user PATH via 'plato.exe self install-path'"
+            Write-Info "configured user PATH via 'platonic.exe self install-path'"
             return
         }
     }
@@ -673,13 +673,13 @@ function Install-ZoteroPlugin {
 
     if (Test-ZoteroRunning -ProfileDir $ProfileDir) {
         $arrow = [char]0x2192
-        Write-InstallerWarning 'Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero 10 does not hot-load files dropped into extensions\ and overwrites addonStartup.json.lz4 on exit.'
+        Write-InstallerWarning 'Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero does not hot-load files dropped into extensions\ and overwrites addonStartup.json.lz4 on exit.'
         throw "$($script:Prog): close Zotero and re-run the installer (or drag plato.xpi onto Tools $arrow Plugins while Zotero is open for instant zero-restart activation)"
     }
 
     $alreadyEnabled = Test-AddonAlreadyEnabled -ProfileDir $ProfileDir -AddonId $AddonId
 
-    $platoExe = Join-Path $TargetBinDir 'plato.exe'
+    $platoExe = Join-Path $TargetBinDir 'platonic.exe'
     if (Test-PlatoSubcommand -PlatoExe $platoExe -Group 'plugin' -Verb 'install') {
         $delegateArgs = @('plugin', 'install', $XpiPath)
         if ($RequestedProfile) {
@@ -687,7 +687,7 @@ function Install-ZoteroPlugin {
         }
         & $platoExe @delegateArgs
         if ($LASTEXITCODE -eq 0) {
-            Write-Info "installed Platonic Search plugin via 'plato.exe plugin install'"
+            Write-Info "installed Platonic Search plugin via 'platonic.exe plugin install'"
             Clear-AddonStartupCache -ProfileDir $ProfileDir
             Write-PluginInstallStatus -AlreadyEnabled $alreadyEnabled
             return
@@ -760,7 +760,7 @@ try {
         $downloadBase = "$($script:GitHubReleasesBase)/download/v$resolvedVersion"
     }
 
-    $cliFolder = "plato-cli-v$resolvedVersion-$($script:Triple)"
+    $cliFolder = "platonic-cli-v$resolvedVersion-$($script:Triple)"
     $cliArchive = "$cliFolder.zip"
 
     if ($DryRun) {
@@ -768,7 +768,7 @@ try {
         Write-Info "dry run: release base=$downloadBase"
         Write-Info "dry run: would download and verify SHA256SUMS ($downloadBase/SHA256SUMS)"
         if (-not $PluginOnly) {
-            Write-Info "dry run: would download $cliArchive, verify SHA-256, and install to $(Join-Path $BinDir 'plato.exe')"
+            Write-Info "dry run: would download $cliArchive, verify SHA-256, and install to $(Join-Path $BinDir 'platonic.exe')"
         }
         if (-not $CliOnly) {
             $dryProfile = Resolve-ZoteroProfileDir -Requested $ProfileName
@@ -819,7 +819,7 @@ try {
         $profileDir = Resolve-ZoteroProfileDir -Requested $ProfileName
         if (Test-ZoteroRunning -ProfileDir $profileDir) {
             $arrow = [char]0x2192
-            Write-InstallerWarning 'Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero 10 does not hot-load files dropped into extensions\ and overwrites addonStartup.json.lz4 on exit.'
+            Write-InstallerWarning 'Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero does not hot-load files dropped into extensions\ and overwrites addonStartup.json.lz4 on exit.'
             throw "$($script:Prog): close Zotero and re-run the installer (or pass -CliOnly for the CLI alone, or drag plato.xpi onto Tools $arrow Plugins while Zotero is open for instant zero-restart activation)"
         }
     }

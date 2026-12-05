@@ -10,7 +10,7 @@ Every change runs the same gates on the developer's machine, through git hooks, 
 - **Deterministic simulation:** a harness that runs the sidecar's I/O through fakes with injected faults, so a failure
   replays exactly.
 - **Mutation campaigns:** the lints and tests are checked by planting defects and confirming that each one is caught.
-- **End to end:** specs that run inside a development copy of Zotero 10.
+- **End to end:** specs that run inside a development copy of Zotero.
 
 ## Release tooling (xtask)
 

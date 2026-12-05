@@ -16,8 +16,8 @@ gh attestation verify plato.xpi --repo Platoverse/Platonic-Search --signer-workf
 ```
 
 It prints `✓ Verification succeeded!` when this repository's attest workflow attested the file. The same command, with
-another file's name (for example `plato-cli-v<version>-x86_64-pc-windows-msvc.zip`,
-`plato-cli-v<version>-x86_64-unknown-linux-gnu.tar.gz`, or `plato-cli-v<version>-aarch64-apple-darwin.tar.gz`), checks
+another file's name (for example `platonic-cli-v<version>-x86_64-pc-windows-msvc.zip`,
+`platonic-cli-v<version>-x86_64-unknown-linux-gnu.tar.gz`, or `platonic-cli-v<version>-aarch64-apple-darwin.tar.gz`), checks
 any other file of a release. With `--format json` it also shows the release the
 attestation names, as `pkg:github/platoverse/platonic-search@<tag>`.
 

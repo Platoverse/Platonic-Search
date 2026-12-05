@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# One-command installer for Plato on macOS (Apple silicon) and Linux (x86_64).
-# Installs both the standalone `plato` CLI and the Platonic Search Zotero plugin
+# One-command installer for Platonic Search on macOS (Apple silicon) and Linux (x86_64).
+# Installs both the standalone Platonic CLI (`platonic`) and the Platonic Search Zotero plugin
 # after fail-closed SHA256SUMS verification.
 #
 # Usage:
@@ -48,17 +48,17 @@ usage_error() {
 
 print_usage() {
   cat <<'EOF'
-Install Plato (the `plato` CLI and the Platonic Search Zotero plugin).
+Install Platonic Search (the Platonic CLI `platonic` and the Platonic Search Zotero plugin).
 
 Usage:
   install.sh [OPTIONS]
 
 Options:
   --version <X.Y.Z>    Install a specific release version (default: latest)
-  --cli-only           Install only the `plato` CLI binary
+  --cli-only           Install only the Platonic CLI (`platonic`) binary
   --plugin-only        Install only the Platonic Search Zotero plugin (.xpi)
   --profile <name>     Target Zotero profile name or directory path
-  --bin-dir <dir>      Directory for the `plato` binary (default: ~/.local/bin)
+  --bin-dir <dir>      Directory for the `platonic` binary (default: ~/.local/bin)
   --dry-run            Show planned actions without modifying any files
   --base-url <url>     Override release download base URL (https://, http://, or file://)
   -h, --help           Show this help message and exit
@@ -244,7 +244,7 @@ infer_version_from_sums() {
       name = substr($0, 67)
       sub(/^\.\//, "", name)
       suffix = "-" triple ".tar.gz"
-      prefix = "plato-cli-v"
+      prefix = "platonic-cli-v"
       if (index(name, prefix) == 1 && length(name) > length(prefix) + length(suffix)) {
         tail = substr(name, length(name) - length(suffix) + 1)
         if (tail == suffix) {
@@ -675,7 +675,7 @@ is_plato_owned_bin() {
     local link_target=""
     link_target=$(readlink "$target" 2>/dev/null || true)
     case "$link_target" in
-      *Platonic-Search*|*plato@*|*plato-cli-*|*rust-sidecar*|*/plato.app/*)
+      *Platonic-Search*|*plato@*|*platonic-cli-*|*plato-cli-*|*rust-sidecar*|*/plato.app/*)
         return 0
         ;;
     esac
@@ -691,7 +691,7 @@ is_plato_owned_bin() {
     local ver=""
     ver=$("$target" --version 2>/dev/null | head -n 1 || true)
     case "$ver" in
-      "plato "[0-9]*)
+      "platonic "[0-9]*|"plato "[0-9]*)
         return 0
         ;;
     esac
@@ -716,16 +716,16 @@ locate_extracted_cli() {
   local archive_folder="$2"
   local candidate=""
 
-  if [ -f "${extract_dir}/${archive_folder}/plato" ] && [ ! -L "${extract_dir}/${archive_folder}/plato" ]; then
-    candidate="${extract_dir}/${archive_folder}/plato"
-  elif [ -f "${extract_dir}/plato" ] && [ ! -L "${extract_dir}/plato" ]; then
-    candidate="${extract_dir}/plato"
+  if [ -f "${extract_dir}/${archive_folder}/platonic" ] && [ ! -L "${extract_dir}/${archive_folder}/platonic" ]; then
+    candidate="${extract_dir}/${archive_folder}/platonic"
+  elif [ -f "${extract_dir}/platonic" ] && [ ! -L "${extract_dir}/platonic" ]; then
+    candidate="${extract_dir}/platonic"
   else
-    candidate=$(find "$extract_dir" -maxdepth 2 -type f -name 'plato' | head -n 1 || true)
+    candidate=$(find "$extract_dir" -maxdepth 2 -type f -name 'platonic' | head -n 1 || true)
   fi
 
   [ -n "$candidate" ] && [ -f "$candidate" ] && [ ! -L "$candidate" ] && [ -s "$candidate" ] \
-    || die "verified CLI archive did not contain a valid 'plato' binary"
+    || die "verified CLI archive did not contain a valid 'platonic' binary"
   printf '%s\n' "$candidate"
 }
 
@@ -741,22 +741,22 @@ install_cli_binary() {
   local src_bin=""
   src_bin=$(locate_extracted_cli "$extract_dir" "$archive_folder")
 
-  if [ -e "${BIN_DIR}/plato" ] || [ -L "${BIN_DIR}/plato" ]; then
-    if ! is_plato_owned_bin "${BIN_DIR}/plato"; then
-      die "refusing to overwrite non-Plato file at ${BIN_DIR}/plato (move/remove it or pass --bin-dir <dir>)"
+  if [ -e "${BIN_DIR}/platonic" ] || [ -L "${BIN_DIR}/platonic" ]; then
+    if ! is_plato_owned_bin "${BIN_DIR}/platonic"; then
+      die "refusing to overwrite non-Plato file at ${BIN_DIR}/platonic (move/remove it or pass --bin-dir <dir>)"
     fi
   fi
 
   mkdir -p -- "$BIN_DIR"
-  local stage_path="${BIN_DIR}/.plato.tmp.$$"
+  local stage_path="${BIN_DIR}/.plato-cli.tmp.$$"
   cp -- "$src_bin" "$stage_path"
   chmod 0755 "$stage_path"
-  mv -f -- "$stage_path" "${BIN_DIR}/plato"
-  say "installed plato CLI to ${BIN_DIR}/plato"
+  mv -f -- "$stage_path" "${BIN_DIR}/platonic"
+  say "installed Platonic CLI to ${BIN_DIR}/platonic"
 
-  if plato_supports_subcommand "${BIN_DIR}/plato" self install-path; then
-    if "${BIN_DIR}/plato" self install-path --bin-dir "$BIN_DIR" >/dev/null 2>&1; then
-      say "configured user PATH via 'plato self install-path'"
+  if plato_supports_subcommand "${BIN_DIR}/platonic" self install-path; then
+    if "${BIN_DIR}/platonic" self install-path --bin-dir "$BIN_DIR" >/dev/null 2>&1; then
+      say "configured user PATH via 'platonic self install-path'"
       return 0
     fi
   fi
@@ -781,10 +781,10 @@ install_zotero_plugin() {
   local xpi_path="$1"
   local addon_id="$2"
   local profile_dir="$3"
-  local plato_bin="${BIN_DIR}/plato"
+  local plato_bin="${BIN_DIR}/platonic"
 
   if is_zotero_running "$profile_dir"; then
-    warn "Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero 10 does not hot-load files dropped into extensions/ and overwrites addonStartup.json.lz4 on exit."
+    warn "Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero does not hot-load files dropped into extensions/ and overwrites addonStartup.json.lz4 on exit."
     die "close Zotero and re-run the installer (or drag plato.xpi onto Tools → Plugins while Zotero is open for instant zero-restart activation)"
   fi
 
@@ -799,7 +799,7 @@ install_zotero_plugin() {
       cmd+=(--profile "$PROFILE_ARG")
     fi
     if "${cmd[@]+"${cmd[@]}"}"; then
-      say "installed Platonic Search plugin via 'plato plugin install'"
+      say "installed Platonic Search plugin via 'platonic plugin install'"
       if [ -f "${profile_dir}/addonStartup.json.lz4" ]; then
         rm -f -- "${profile_dir}/addonStartup.json.lz4"
         say "cleared cached addonStartup.json.lz4 so Zotero scans extensions/ on next startup"
@@ -823,7 +823,7 @@ install_zotero_plugin() {
   mv -f -- "$stage_xpi" "$target_xpi"
   say "installed Platonic Search Zotero plugin to ${target_xpi}"
 
-  # Zotero 10 inherits Gecko 140's extensions.startupScanScopes = 0, so intact
+  # Zotero inherits Gecko 140's extensions.startupScanScopes = 0, so intact
   # addonStartup.json.lz4 causes startup to skip <profile>/extensions/. Removing
   # the cache while Zotero is closed forces Gecko to regenerate it and rescan.
   if [ -f "${profile_dir}/addonStartup.json.lz4" ]; then
@@ -869,7 +869,7 @@ main() {
     download_base="${GITHUB_RELEASES_BASE}/download/v${VERSION}"
   fi
 
-  local cli_folder="plato-cli-v${VERSION}-${TRIPLE}"
+  local cli_folder="platonic-cli-v${VERSION}-${TRIPLE}"
   local cli_archive="${cli_folder}.tar.gz"
 
   if [ "$DRY_RUN" -eq 1 ]; then
@@ -877,7 +877,7 @@ main() {
     say "dry run: release base=${download_base}"
     say "dry run: would download and verify SHA256SUMS (${download_base}/SHA256SUMS)"
     if [ "$PLUGIN_ONLY" -eq 0 ]; then
-      say "dry run: would download ${cli_archive}, verify SHA-256, and install to ${BIN_DIR}/plato"
+      say "dry run: would download ${cli_archive}, verify SHA-256, and install to ${BIN_DIR}/platonic"
     fi
     if [ "$CLI_ONLY" -eq 0 ]; then
       local dry_profile=""
@@ -929,7 +929,7 @@ main() {
     addon_id=$(parse_addon_id "$manifest_json")
     profile_dir=$(resolve_zotero_profile "$PROFILE_ARG")
     if is_zotero_running "$profile_dir"; then
-      warn "Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero 10 does not hot-load files dropped into extensions/ and overwrites addonStartup.json.lz4 on exit."
+      warn "Zotero is currently running (parent.lock/.parentlock active). Refusing to sideload while Zotero is open because Zotero does not hot-load files dropped into extensions/ and overwrites addonStartup.json.lz4 on exit."
       die "close Zotero and re-run the installer (or pass --cli-only for the CLI alone, or drag plato.xpi onto Tools → Plugins while Zotero is open for instant zero-restart activation)"
     fi
   fi
