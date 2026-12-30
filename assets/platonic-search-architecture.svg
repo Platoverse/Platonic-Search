@@ -1,0 +1,314 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Platonic Search: Local-First Architecture</title>
+  <desc>A diagram of how Platonic Search works with Zotero on one computer. Upper left: the Zotero host application, which owns zotero.sqlite, the local attachments, and the RSS/Atom feeds. Below it, two local programs: plato-pdf-extract, a sandboxed document extractor with network access blocked, and plato-sidecar, the search and indexing engine, which makes no network calls during indexing or search and never opens zotero.sqlite. Middle: three local surfaces that share one index: the Zotero add-on, the offline Platonic CLI, and a local read-only MCP server. Below the horizontal dividing line: encrypted local storage holding plato.db and two feed databases. Right: the offline boundary and three optional external paths: feed fetches made by Zotero, an optional one-time model download, and passages you choose to send to an external AI provider. A legend along the foot explains the markers and line styles.</desc>
+  <defs>
+    <g id="link-pin">
+      <circle r="2.2" fill="#C3A041" stroke="#6A4E15" stroke-width="0.5"/>
+      <path d="M-1.4,-0.3 A1.43,1.43 0 0 1 0.3,-1.4" fill="none" stroke="#E6C470" stroke-width="0.6" stroke-linecap="round"/>
+    </g>
+    <g id="marker-ready">
+      <circle r="4.5" fill="#F3EBDD"/>
+    </g>
+    <g id="marker-compute">
+      <circle r="4.5" fill="none" stroke="#F3EBDD" stroke-width="1"/>
+      <path d="M0,-4.5 A4.5,4.5 0 0 0 0,4.5 Z" fill="#F3EBDD"/>
+    </g>
+    <g id="marker-optional">
+      <circle r="5.5" fill="#00102F" stroke="#F3EBDD" stroke-width="1.35"/>
+    </g>
+    <g id="marker-blocked">
+      <circle r="6" fill="#00102F" stroke="#E86872" stroke-width="1.35"/>
+      <path d="M-3.2,0 H3.2" fill="none" stroke="#E86872" stroke-width="2"/>
+    </g>
+    <g id="marker-blocked-small">
+      <circle r="4" fill="none" stroke="#E86872" stroke-width="1"/>
+      <path d="M-2.2,0 H2.2" fill="none" stroke="#E86872" stroke-width="1.5"/>
+    </g>
+    <pattern id="filigree" patternUnits="userSpaceOnUse" x="96" y="326" width="24" height="20">
+      <path d="M0,0.5 H24 M0,19.5 H24 M0,19 A12,12 0 0 1 24,19 M4,19 A8,8 0 0 1 20,19" fill="none" stroke="#C9D3E4" stroke-opacity="0.5" stroke-width="0.65"/>
+      <circle cx="0" cy="5.5" r="2.6" fill="none" stroke="#C9D3E4" stroke-opacity="0.5" stroke-width="0.65"/>
+      <circle cx="24" cy="5.5" r="2.6" fill="none" stroke="#C9D3E4" stroke-opacity="0.5" stroke-width="0.65"/>
+    </pattern>
+  </defs>
+
+  <g id="background">
+    <rect x="0" y="0" width="1600" height="900" fill="#00102F"/>
+  </g>
+
+  <g id="frame">
+      <rect x="24.5" y="31.25" width="22" height="836.5" fill="#000A1F"/>
+      <rect x="20.5" y="20.25" width="30" height="11" fill="#000A1F"/>
+      <rect x="20.5" y="867.75" width="30" height="12" fill="#000A1F"/>
+      <path d="M30,39.25V859.75M35.5,39.25V859.75M41,39.25V859.75" fill="none" stroke="#8C7333" stroke-width="1"/>
+      <path d="M24.5,31.25V867.75M46.5,31.25V867.75" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <path d="M20.5,31.25H50.5M20.5,867.75H50.5" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <path d="M20.5,20.25V31.25M50.5,20.25V31.25M20.5,867.75V879.75M50.5,867.75V879.75" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <rect x="1553.5" y="31.25" width="22" height="836.5" fill="#000A1F"/>
+      <rect x="1549.5" y="20.25" width="30" height="11" fill="#000A1F"/>
+      <rect x="1549.5" y="867.75" width="30" height="12" fill="#000A1F"/>
+      <path d="M1559,39.25V859.75M1564.5,39.25V859.75M1570,39.25V859.75" fill="none" stroke="#8C7333" stroke-width="1"/>
+      <path d="M1553.5,31.25V867.75M1575.5,31.25V867.75" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <path d="M1549.5,31.25H1579.5M1549.5,867.75H1579.5" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <path d="M1549.5,20.25V31.25M1579.5,20.25V31.25M1549.5,867.75V879.75M1579.5,867.75V879.75" fill="none" stroke="#C8A24A" stroke-width="1"/>
+      <path d="M20.5,20.25H1579.5M20.5,879.75H1579.5" fill="none" stroke="#C8A24A" stroke-width="1.5" stroke-linecap="square"/>
+    </g>
+
+  <g id="panels">
+    <rect x="91" y="115" width="658" height="154" fill="#000818"/>
+    <rect x="91" y="307" width="298" height="226" fill="#000818"/>
+    <rect x="427" y="307" width="322" height="226" fill="#000818"/>
+    <rect x="787" y="115" width="370" height="130" fill="#000818"/>
+    <rect x="787" y="259" width="370" height="130" fill="#000818"/>
+    <rect x="787" y="403" width="370" height="130" fill="#000818"/>
+    <rect x="91" y="571" width="1066" height="202" fill="#000818"/>
+    <path d="M91,268.75 H748.75 V115 M91,532.75 H388.75 V307 M427,532.75 H748.75 V307 M787,244.75 H1156.75 V115 M787,388.75 H1156.75 V259 M787,532.75 H1156.75 V403 M91,772.75 H1156.75 V571" fill="none" stroke="#C9D3E4" stroke-opacity="0.14" stroke-width="0.5"/>
+
+    <rect x="96" y="120" width="648" height="144" fill="#012351"/>
+    <path d="M108,312 H384 V528 H96 V324 h6 v-6 h4 v-4 h2 v-2 Z" fill="#012351"/>
+    <path d="M432,312 H732 v2 h2 v4 h4 v6 h6 V528 H432 Z" fill="#012351"/>
+    <path d="M804,120 H1152 V240 H792 V132 h6 v-6 h4 v-4 h2 v-2 Z" fill="#012351"/>
+    <path d="M804,264 H1152 V384 H792 V276 h6 v-6 h4 v-4 h2 v-2 Z" fill="#012351"/>
+    <path d="M804,408 H1152 V528 H792 V420 h6 v-6 h4 v-4 h2 v-2 Z" fill="#012351"/>
+
+    <path d="M268.25,182 V228 M532.25,182 V228 M112,236.25 H728" fill="none" stroke="#C9D3E4" stroke-opacity="0.22" stroke-width="0.5"/>
+  </g>
+
+  <g id="storage">
+    <rect x="96" y="576" width="1056" height="192" fill="#000818"/>
+    <path d="M96,624.25 H1152 M96,648.25 H1152 M96,672.25 H1152 M96,696.25 H1152 M96,720.25 H1152 M96,744.25 H1152" fill="none" stroke="#C9D3E4" stroke-opacity="0.12" stroke-width="0.5"/>
+    <path d="M370,648 A254,62 0 0 1 878,648 Z" fill="#000818"/>
+    <path d="M160,696 A92,44 0 0 1 344,696 Z" fill="#000818"/>
+    <path d="M904,696 A92,44 0 0 1 1088,696 Z" fill="#000818"/>
+    <path d="M370,648 A254,62 0 0 1 878,648 M160,696 A92,44 0 0 1 344,696 M904,696 A92,44 0 0 1 1088,696" fill="none" stroke="#C9D3E4" stroke-opacity="0.22" stroke-width="0.5"/>
+    <path d="M855.82,635.58 L862.99,625.96 M831.85,624 L835.78,612.66 M793.71,614.06 L796.07,602.29 M744,606.43 L745.38,594.51 M686.12,601.64 L686.76,589.66 M561.88,601.64 L561.24,589.66 M504,606.43 L502.62,594.51 M454.29,614.06 L451.93,602.29 M416.15,624 L412.22,612.66 M392.18,635.58 L385.01,625.96" fill="none" stroke="#C9D3E4" stroke-opacity="0.22" stroke-width="0.5"/>
+    <path d="M384,756 V648 A240,48 0 0 1 864,648 V756 Z" fill="#012351" stroke="#C9D3E4" stroke-opacity="0.32" stroke-width="0.75" stroke-linejoin="round"/>
+    <path d="M168,756 V696 A84,36 0 0 1 336,696 V756 Z" fill="#012351" stroke="#C9D3E4" stroke-opacity="0.32" stroke-width="0.75" stroke-linejoin="round"/>
+    <path d="M912,756 V696 A84,36 0 0 1 1080,696 V756 Z" fill="#012351" stroke="#C9D3E4" stroke-opacity="0.32" stroke-width="0.75" stroke-linejoin="round"/>
+    <polygon points="612,582 636,582 632,601.5 616,601.5" fill="#000818" stroke="#C3A041" stroke-width="0.85" stroke-linejoin="round"/>
+  </g>
+
+  <g id="dividing-line">
+    <path d="M96,552 H1516" fill="none" stroke="#F3EBDD" stroke-opacity="0.9" stroke-width="2"/>
+    <polygon points="96,553 106,553 96,563" fill="#F3EBDD" fill-opacity="0.9"/>
+  </g>
+
+  <g id="ornament-bands">
+    <rect x="96" y="326" width="288" height="20" fill="url(#filigree)"/>
+    <rect x="432" y="326" width="312" height="20" fill="url(#filigree)"/>
+  </g>
+
+  <g id="isolation-boundary">
+    <rect x="1198" y="120" width="5" height="408" fill="#000818"/>
+    <path d="M1203.25,120 V528" fill="none" stroke="#C9D3E4" stroke-opacity="0.14" stroke-width="0.5"/>
+    <path d="M1200.5,120 V528" fill="none" stroke="#3E6E67" stroke-width="1"/>
+    <rect x="93.5" y="573.5" width="1061" height="197" fill="none" stroke="#3E6E67" stroke-width="1" stroke-linejoin="miter"/>
+  </g>
+
+  <g id="connectors">
+    <path d="M747,123 H795" fill="none" stroke="#F3EBDD" stroke-width="1.35"/>
+    <circle cx="795" cy="123" r="1.6" fill="#F3EBDD"/>
+    <path d="M390,420 H421" fill="none" stroke="#F3EBDD" stroke-width="1.35"/>
+    <polygon points="427,420 420,417 420,423" fill="#F3EBDD"/>
+    <path d="M624,545 V559" fill="none" stroke="#00102F" stroke-width="3.35"/>
+    <path d="M624,530 V575" fill="none" stroke="#F3EBDD" stroke-width="1.35"/>
+    <polygon points="624,581 621,574 627,574" fill="#F3EBDD"/>
+
+    <path d="M99,267 V311" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+    <polygon points="99,317 96,310 102,310" fill="#C9D3E4"/>
+    <path d="M741,267 V315" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+    <path d="M747,243 H771 V267 H795" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+    <path d="M750,348 H786" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+    <path d="M747,411 H795" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+
+    <path d="M1160,192 H1192 M1209,192 H1225" fill="none" stroke="#C9D3E4" stroke-width="1" stroke-dasharray="2 6" stroke-dashoffset="0"/>
+    <path d="M752,396 H1192 M1209,396 H1225" fill="none" stroke="#C9D3E4" stroke-width="1" stroke-dasharray="2 6" stroke-dashoffset="0"/>
+    <path d="M1160,468 H1192 M1209,468 H1225" fill="none" stroke="#C9D3E4" stroke-width="1" stroke-dasharray="2 6" stroke-dashoffset="0"/>
+
+    <path d="M112,418.5 h7 M112,458.5 h7 M448,418.5 h7 M448,438.5 h7" fill="none" stroke="#A8B3C5" stroke-width="0.85"/>
+  </g>
+
+  <g id="link-pins">
+    <use href="#link-pin" x="741" y="315"/>
+    <use href="#link-pin" x="795" y="267"/>
+    <use href="#link-pin" x="795" y="411"/>
+  </g>
+
+  <g id="status-markers">
+    <use href="#marker-ready" x="119" y="140.5"/>
+    <use href="#marker-compute" x="119" y="370.5"/>
+    <use href="#marker-compute" x="455" y="370.5"/>
+    <use href="#marker-ready" x="815" y="138.5"/>
+    <use href="#marker-ready" x="815" y="282.5"/>
+    <use href="#marker-ready" x="815" y="426.5"/>
+    <use href="#marker-optional" x="1200.5" y="192"/>
+    <use href="#marker-optional" x="1200.5" y="396"/>
+    <use href="#marker-optional" x="1200.5" y="468"/>
+    <use href="#marker-blocked" x="1200.5" y="292"/>
+    <use href="#marker-blocked-small" x="116" y="438.5"/>
+    <use href="#marker-blocked-small" x="452" y="458.5"/>
+  </g>
+
+  <g id="text">
+    <g id="text-captions" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="400" letter-spacing="1.2" fill="#A8B3C5">
+      <text x="136" y="58" style="text-transform: uppercase">Platonic Search</text>
+      <text x="729.2" y="146" text-anchor="end">HOST APPLICATION</text>
+      <text x="112" y="172">OWNS</text>
+      <text x="369.2" y="512" text-anchor="end">DOCUMENT EXTRACTOR</text>
+      <text x="729.2" y="512" text-anchor="end">SEARCH &amp; INDEXING ENGINE</text>
+      <text x="792" y="106">THREE LOCAL SURFACES · ONE INDEX</text>
+      <text x="1224" y="106">OPTIONAL EXTERNAL ACCESS</text>
+      <text x="112" y="598">ENCRYPTED LOCAL STORAGE</text>
+      <text x="1224" y="598">HOW IT STAYS LOCAL</text>
+    </g>
+
+    <g id="text-titles" font-family="Georgia, 'Times New Roman', serif" fill="#F3EBDD">
+      <text x="136" y="86" font-size="26" font-weight="400">Local-First Architecture</text>
+      <text x="132" y="146" font-size="18" font-weight="700">Zotero Host</text>
+      <text x="828" y="144" font-size="16" font-weight="700">Zotero Add-on</text>
+      <text x="828" y="288" font-size="16" font-weight="700">Offline Platonic CLI</text>
+      <text x="828" y="432" font-size="16" font-weight="700">Local Read-Only MCP Server</text>
+      <text x="1236" y="298" font-size="20" font-weight="700">Offline Boundary</text>
+      <text x="624" y="670" font-size="22" font-weight="400" text-anchor="middle">Encrypted plato.db</text>
+    </g>
+
+    <g id="text-program-names" font-family="Consolas, 'Courier New', monospace" font-size="16" font-weight="700" fill="#F3EBDD">
+      <text x="132" y="376">plato-pdf-extract</text>
+      <text x="468" y="376">plato-sidecar</text>
+    </g>
+
+    <g id="text-body" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" letter-spacing="0.33" fill="#C9D3E4">
+      <text x="284" y="194" fill="#F3EBDD">local PDF, HTML, EPUB attachments</text>
+      <text x="548" y="194" fill="#F3EBDD">Zotero native RSS/Atom feeds</text>
+
+      <text x="112" y="396">Sandboxed local Rust extractor</text>
+      <text x="128" y="422">512 MiB memory limit</text>
+      <text x="128" y="442">network access blocked by OS</text>
+      <text x="128" y="462">read-only access to attachments</text>
+
+      <text x="448" y="396">Local Rust engine for indexing and search</text>
+      <text x="464" y="422">on-device WebGPU or CPU (ONNX Runtime 1.32.0)</text>
+      <text x="464" y="442">telemetry disabled</text>
+      <text x="464" y="462">zero network calls during</text>
+      <text x="464" y="479">indexing or search</text>
+
+      <text x="808" y="166">Toolbar search popover · Reader passage search</text>
+      <text x="808" y="183">Item Pane Similar &amp; Cited By</text>
+      <text x="808" y="200">New Papers local feed ranking</text>
+      <text x="808" y="217">55 languages, including Arabic, Persian, Hebrew &amp; Urdu (RTL)</text>
+
+      <text x="808" y="310">80 bundled offline CSL 1.0.2 citation styles + custom .csl</text>
+      <text x="808" y="327">Local-only HTTP API (<tspan font-family="Consolas, 'Courier New', monospace" letter-spacing="0">127.0.0.1:23119</tspan> · per-session token)</text>
+      <text x="808" y="344">Works read-only directly from disk when Zotero is closed</text>
+
+      <text x="808" y="454"><tspan font-family="Consolas, 'Courier New', monospace" letter-spacing="0">platonic mcp serve</tspan> · read-only, offline</text>
+      <text x="808" y="471">14 read-only tools · 15 resources · 4 prompts</text>
+      <text x="808" y="488">Compact tool schemas across 53 AI clients</text>
+
+      <text x="1224" y="620">Platonic Search never modifies</text>
+      <text x="1224" y="637">Zotero's database.</text>
+      <text x="1224" y="662">Extraction, indexing, and search run locally</text>
+      <text x="1224" y="679">inside encrypted storage on your machine.</text>
+      <text x="1224" y="704">External requests happen only through</text>
+      <text x="1224" y="721">Zotero itself, an optional model download,</text>
+      <text x="1224" y="738">or an AI client you choose.</text>
+    </g>
+
+    <g id="text-notes" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="10" font-weight="400" letter-spacing="0.3" fill="#A8B3C5">
+      <text x="112" y="210">owned by Zotero alone</text>
+      <text x="284" y="210">and 6 MS Office formats</text>
+      <text x="548" y="210">fetched by Zotero itself</text>
+      <text x="116" y="292" fill="#C9D3E4">read-only attachments</text>
+      <text x="724" y="284" text-anchor="end" fill="#C9D3E4">Zotero add-on reads library metadata read-only via Zotero's API</text>
+      <text x="724" y="300" text-anchor="end" fill="#C9D3E4">local process bridge (JSON-RPC over stdio)</text>
+      <text x="1236" y="205">made by Zotero itself; ranking stays local</text>
+      <text x="1236" y="405">SHA-256 verified · or air-gapped</text>
+      <text x="1236" y="477">apply only if you send</text>
+      <text x="1236" y="494">passages via MCP</text>
+      <text x="624" y="636" text-anchor="middle" font-size="9.5" letter-spacing="0.15" fill="#DDBA6C">Key held in your OS credential store (Keychain / Credential Manager / Secret Service)</text>
+    </g>
+
+    <g id="text-external-items" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="12" font-weight="400" letter-spacing="0.36" fill="#F3EBDD">
+      <text x="1236" y="188">Zotero native RSS/Atom feed fetches</text>
+      <text x="1236" y="388">Optional one-time model download</text>
+      <text x="1236" y="460">External AI provider terms</text>
+    </g>
+
+    <g id="text-code" font-family="Consolas, 'Courier New', monospace" font-weight="400" fill="#C9D3E4">
+      <text x="276" y="146" font-size="11" fill="#A8B3C5">Zotero 10.0 / 11.0</text>
+      <text x="112" y="194" font-size="13" fill="#F3EBDD">zotero.sqlite</text>
+      <text x="284" y="226" font-size="10" fill="#A8B3C5">.docx, .pptx, .xlsx/.xlsb, .doc, .ppt, .xls</text>
+      <text x="112" y="253" font-size="12" fill="#F3EBDD">plato-sidecar <tspan font-weight="700">never</tspan> opens zotero.sqlite</text>
+      <text x="1236" y="422" font-size="10" fill="#A8B3C5">plato-offline.xpi</text>
+      <text x="624" y="696" font-size="13" text-anchor="middle" fill="#F3EBDD">TursoDB 0.8.4</text>
+      <text x="624" y="716" font-size="13" text-anchor="middle" fill="#F3EBDD">AEGIS-256 at rest</text>
+      <text x="252" y="724" font-size="12" text-anchor="middle" fill="#F3EBDD">feeds_index.db</text>
+      <text x="996" y="724" font-size="12" text-anchor="middle" fill="#F3EBDD">feeds_decisions.db</text>
+    </g>
+
+    <g id="text-italic" font-family="Georgia, 'Times New Roman', serif" font-style="italic" font-weight="400" fill="#A8B3C5">
+      <text x="136" y="106" font-size="12" letter-spacing="0.36">Your Zotero library stays untouched while extraction, indexing, and search run offline on your machine</text>
+      <text x="1236" y="142" font-size="12" letter-spacing="0.36" fill="#C9D3E4">only when triggered by you or Zotero</text>
+      <text x="1236" y="320" font-size="13" letter-spacing="0.39" fill="#F3EBDD">zero cloud calls during</text>
+      <text x="1236" y="340" font-size="13" letter-spacing="0.39" fill="#F3EBDD">indexing or search</text>
+      <text x="624" y="742" font-size="12" letter-spacing="0.36" text-anchor="middle" fill="#C9D3E4">one index, all surfaces</text>
+      <text x="252" y="742" font-size="11" letter-spacing="0.33" text-anchor="middle">rebuildable feed cache</text>
+      <text x="996" y="742" font-size="11" letter-spacing="0.33" text-anchor="middle">saved &amp; dismissed feeds</text>
+      <text x="104" y="846" font-size="11" letter-spacing="0.33">Every indexing and search step runs locally on your machine; external requests occur only at your or Zotero's explicit action.</text>
+    </g>
+  </g>
+
+  <g id="legend">
+    <path d="M104,788.25 H1496 M104,816.25 H1496" fill="none" stroke="#C9D3E4" stroke-opacity="0.22" stroke-width="0.5"/>
+    <use href="#marker-ready" x="108.5" y="802"/>
+    <use href="#marker-compute" x="243.5" y="802"/>
+    <use href="#marker-optional" x="397" y="802"/>
+    <use href="#marker-blocked" x="593.5" y="802"/>
+    <path d="M792,802 H824" fill="none" stroke="#F3EBDD" stroke-width="1.35"/>
+    <path d="M942.5,802 H974.5" fill="none" stroke="#C9D3E4" stroke-width="1.35" stroke-dasharray="8 4" stroke-dashoffset="0"/>
+    <path d="M1093.5,802 H1127.5" fill="none" stroke="#C9D3E4" stroke-width="1" stroke-dasharray="2 6" stroke-dashoffset="0"/>
+    <use href="#link-pin" x="1242" y="802"/>
+    <rect x="1359.5" y="800" width="32" height="5" fill="#000818"/>
+    <path d="M1359.5,802.5 H1391.5" fill="none" stroke="#3E6E67" stroke-width="1"/>
+    <g id="legend-labels" font-family="'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="11" font-weight="400" letter-spacing="0.33" fill="#C9D3E4">
+      <text x="121" y="806">local ready</text>
+      <text x="256.5" y="806">local compute</text>
+      <text x="411.5" y="806">optional external path</text>
+      <text x="608.5" y="806">network access blocked</text>
+      <text x="832" y="806">local flow</text>
+      <text x="982.5" y="806">read-only</text>
+      <text x="1135.5" y="806">optional</text>
+      <text x="1252.5" y="806">local link</text>
+      <text x="1399.5" y="806">isolation boundary</text>
+    </g>
+  </g>
+
+  <g id="emblem-wing-dividers" transform="translate(72.34 52.20) scale(0.0692)">
+    <g>
+      <path d="M 411.33 400.44 A 234.79 234.79 0 0 0 679.68 98.19 L 668.26 109.13 A 220.68 220.68 0 0 1 414.02 386.59 Z" fill="#E6C470"/>
+      <path d="M 414.02 386.59 A 220.68 220.68 0 0 0 668.26 109.13 L 656.38 119.29 A 206.57 206.57 0 0 1 416.71 372.73 Z" fill="#9B7726"/>
+      <line x1="534.12" y1="363.01" x2="536.70" y2="369.38" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <line x1="575.55" y1="340.51" x2="579.49" y2="346.15" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <line x1="610.85" y1="309.28" x2="615.96" y2="313.88" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <line x1="638.23" y1="270.90" x2="644.24" y2="274.24" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <line x1="656.27" y1="227.35" x2="662.88" y2="229.25" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <line x1="664.05" y1="180.86" x2="670.91" y2="181.22" stroke="#6A4E15" stroke-width="1.4" opacity="0.58"/>
+      <g><line x1="405.80" y1="388.02" x2="379.61" y2="388.02" stroke="#9B7726" stroke-width="5.73" stroke-linecap="round"/><path d="M 392.70 383.44 C 379.61 384.75, 379.61 372.31, 391.39 373.62 Q 394.01 381.48, 392.70 383.44 Z" fill="#E6C470"/><path d="M 392.70 392.61 C 379.61 391.30, 379.61 403.74, 391.39 402.43 Q 394.01 394.57, 392.70 392.61 Z" fill="#9B7726"/></g>
+      <path d="M 425.35 185.02 L 365.03 706.60 L 368.18 706.60 L 440.57 185.02 Z" fill="#E6C470"/>
+      <path d="M 440.57 185.02 L 368.18 706.60 L 371.33 706.60 L 426.95 328.43 Q 429.28 285.21, 450.23 276.70 L 452.98 185.68 Z" fill="#9B7726"/>
+      <path d="M 452.98 185.68 L 450.23 276.70 Q 471.19 285.21, 473.51 328.43 L 515.69 700.05 L 518.88 700.05 L 465.13 185.02 Z" fill="#CFA94B"/>
+      <path d="M 465.13 185.02 L 518.88 700.05 L 522.07 700.05 L 480.35 185.02 Z" fill="#9B7726"/>
+      <line x1="452.98" y1="185.68" x2="450.23" y2="276.70" stroke="#6A4E15" stroke-width="1.40" opacity="0.45"/>
+      <line x1="479.75" y1="369.69" x2="481.06" y2="395.23" stroke="#6A4E15" stroke-width="1.2" opacity="0.55"/>
+      <line x1="496.43" y1="367.72" x2="497.74" y2="393.26" stroke="#6A4E15" stroke-width="1.2" opacity="0.55"/>
+      <path d="M 365.03 706.60 L 341.86 906.98 L 368.18 706.60 Z" fill="#A7B3C0"/>
+      <path d="M 368.18 706.60 L 341.86 906.98 L 371.33 706.60 Z" fill="#65717E"/>
+      <path d="M 515.69 700.05 L 537.98 896.50 L 518.88 700.05 Z" fill="#A7B3C0"/>
+      <path d="M 518.88 700.05 L 537.98 896.50 L 522.07 700.05 Z" fill="#65717E"/>
+      <rect x="427.57" y="172.58" width="50.82" height="4.98" rx="1.31" fill="#E6C470"/>
+      <rect x="430.20" y="178.21" width="45.56" height="2.74" fill="#6A4E15"/>
+      <rect x="428.89" y="180.95" width="48.19" height="4.98" rx="0.98" fill="#CFA94B"/>
+      <circle cx="452.98" cy="149.66" r="23.41" fill="#9B7726"/>
+      <path d="M 452.98 126.25 A 23.41 23.41 0 0 0 452.98 173.07 A 13.11 23.41 0 0 1 452.98 126.25 Z" fill="#E6C470"/>
+    </g>
+  </g>
+</svg>

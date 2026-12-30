@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in Plato does not work as it should.
+description: Something in Platonic Search does not work as it should.
 labels: ["bug"]
 body:
   - type: checkboxes
@@ -7,8 +7,13 @@ body:
     attributes:
       label: Versions
       options:
-        - label: I use the latest Zotero and the latest Plato release.
+        - label: I use the latest Platonic Search release, on a Zotero version it supports.
           required: true
+  - type: input
+    id: version
+    attributes:
+      label: Platonic Search version
+      description: Shown in Settings → Platonic Search and Tools → Plugins; `platonic version` also prints it.
   - type: input
     id: zotero
     attributes:
@@ -39,20 +44,23 @@ body:
     validations:
       required: true
   - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `platonic doctor --data-dir <your Zotero data directory>`
+      description: >-
+        Installing the plugin also installs the `platonic` command. Run this in a terminal and paste what it prints. It
+        checks the installed search engine, your system, and the optional model files.
+      render: text
+  - type: textarea
     id: build-facts
     attributes:
-      label: Output of `plato-sidecar build-facts` (optional)
+      label: Output of `plato-sidecar build-facts` (optional; use it if `platonic` is not found)
       description: >-
-        Plato's search engine prints what it was built from. Inside your Zotero data directory, open a terminal under
+        The search engine prints what it was built from. Inside your Zotero data directory, open a terminal under
         `plato/sidecar-payload/<the newest folder>/assets/sidecar/` for your platform and paste the line it prints:
         Windows (`x86_64-pc-windows-msvc`): `.\plato-sidecar.exe build-facts`;
         Linux (`x86_64-unknown-linux-gnu`): `./plato-sidecar build-facts`;
         macOS (`aarch64-apple-darwin`): `./plato-sidecar build-facts`.
-      render: text
-  - type: textarea
-    id: doctor
-    attributes:
-      label: Output of `platonic doctor --data-dir <your Zotero data directory>` (only if you have the Platonic CLI)
       render: text
   - type: textarea
     id: debug-output
@@ -60,5 +68,6 @@ body:
       label: Zotero debug output
       description: >-
         Turn off other plugins. In Zotero, use Help → Debug Output Logging → Enable, reproduce the problem, then
-        Help → Debug Output Logging → View Output, and paste it here. Remove secrets and personal paths before you paste.
+        Help → Debug Output Logging → View Output, and paste it here (you can also use Settings → Plugin behavior →
+        Copy full diagnostics). Remove secrets and personal paths before you paste.
       render: text

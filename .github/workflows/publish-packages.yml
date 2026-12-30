@@ -1,0 +1,784 @@
+name: Publish Packages
+
+# Generates deterministic native package-manager manifests for each published release of Platonic Search
+# (Homebrew formula, Scoop bucket manifest, Winget 1.9.0 manifests, AUR PKGBUILD + .SRCINFO, and Nix flake),
+# uploads the generated bundle as a workflow artifact (`package-manifests-<tag>`), and optionally publishes
+# updates to Platoverse/homebrew-tap, Platoverse/scoop-bucket, and microsoft/winget-pkgs when
+# scoped per-target tokens (`HOMEBREW_TAP_TOKEN`, `SCOOP_BUCKET_TOKEN`, `WINGET_GITHUB_TOKEN`) or
+# `secrets.PACKAGE_PUBLISH_TOKEN` is configured.
+#
+# WINGET_GITHUB_TOKEN NOTE. Single-owner fine-grained PATs return HTTP 403 when opening cross-org pull
+# requests on `microsoft/winget-pkgs`. Configure `WINGET_GITHUB_TOKEN` with a classic PAT carrying the
+# `public_repo` scope (or submit the initial package PR manually / via `wingetcreate`).
+#
+# WHEN IT RUNS. On `release` (`published`), skipping the rolling `release` prerelease and any pre-release
+# tag, or by hand via `workflow_dispatch` with a release tag and optional `dry_run` flag. Pre-release tags
+# still generate and upload the `package-manifests-<tag>` artifact when dispatched by hand, without pushing
+# to Homebrew, Scoop, or Winget.
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The tag of the published release to package (v<major>.<minor>.<patch>, with an optional pre-release part)
+        required: true
+        type: string
+      dry_run:
+        description: Generate and upload package manifests without pushing to tap, bucket, or winget repositories
+        required: false
+        type: boolean
+        default: false
+
+# Least privilege at the top; the single job requests only what it needs.
+permissions: {}
+
+# One packaging run per tag at a time.
+concurrency:
+  group: publish-packages-${{ github.event.release.tag_name || inputs.tag }}
+  cancel-in-progress: false
+
+# No step restores or saves the Actions cache.
+cache-mode: none
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  publish-packages:
+    name: Generate and publish native package manifests
+    if: github.event_name == 'workflow_dispatch' || (github.event.release.tag_name != 'release' && !github.event.release.prerelease)
+    runs-on: ubuntu-26.04 # GitHub's runner, free for a public repository
+    timeout-minutes: 45 # up to 30 minutes of waiting, manifest generation, upload, and optional publishing
+    permissions:
+      contents: read # reading the release and downloading SHA256SUMS
+    env:
+      TAG: ${{ github.event.release.tag_name || inputs.tag }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && 'true' || 'false' }}
+      IS_PRERELEASE: ${{ github.event_name == 'release' && github.event.release.prerelease && 'true' || 'false' }}
+    steps:
+      - name: Wait until the release carries SHA256SUMS and the three CLI archives
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          POLLS: "90"
+          POLL_SECONDS: "20"
+        run: |
+          tag_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if ! [[ $TAG =~ $tag_re ]]; then
+            echo "::error::$TAG is not a release tag (v<major>.<minor>.<patch>, with an optional pre-release part)"
+            exit 1
+          fi
+          repo_re='^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+          if ! [[ $GH_REPO =~ $repo_re ]]; then
+            echo "::error::$GH_REPO is not a valid GitHub repository slug (owner/name)"
+            exit 1
+          fi
+          repo_owner="${GH_REPO%%/*}"
+          repo_name="${GH_REPO#*/}"
+          if [ "$repo_owner" = "." ] || [ "$repo_owner" = ".." ] || [ "$repo_name" = "." ] || [ "$repo_name" = ".." ]; then
+            echo "::error::$GH_REPO contains an invalid repository path segment"
+            exit 1
+          fi
+          required=(
+            "platonic-cli-${TAG}-x86_64-pc-windows-msvc.zip"
+            "platonic-cli-${TAG}-x86_64-unknown-linux-gnu.tar.gz"
+            "platonic-cli-${TAG}-aarch64-apple-darwin.tar.gz"
+          )
+          uploaded_has() {
+            case $'\n'"$uploaded"$'\n' in *$'\n'"$1"$'\n'*) return 0 ;; esac
+            return 1
+          }
+          mkdir -p "$RUNNER_TEMP/sums"
+          state="the release could not be read"
+          for ((poll = 1; poll <= POLLS; poll++)); do
+            if uploaded=$(gh api "repos/$GH_REPO/releases/tags/$TAG" --jq '.assets[] | select(.state == "uploaded") | .name'); then
+              missing_assets=""
+              if ! uploaded_has SHA256SUMS; then
+                missing_assets=" SHA256SUMS"
+              fi
+              for archive in "${required[@]}"; do
+                if ! uploaded_has "$archive"; then
+                  missing_assets="${missing_assets} ${archive}"
+                fi
+              done
+              if [ -n "$missing_assets" ]; then
+                state="it does not yet carry${missing_assets}"
+              elif ! gh release download "$TAG" --pattern SHA256SUMS --dir "$RUNNER_TEMP/sums" --clobber; then
+                state="its SHA256SUMS could not be downloaded"
+              else
+                listed=$'\n'
+                while read -r digest name || [ -n "$digest" ]; do
+                  name=${name#\*}
+                  name=${name%$'\r'}
+                  if [ -n "$name" ]; then
+                    listed+="$name"$'\n'
+                  fi
+                done < "$RUNNER_TEMP/sums/SHA256SUMS"
+                missing_sums=""
+                for archive in "${required[@]}"; do
+                  case $listed in
+                    *$'\n'"$archive"$'\n'*) ;;
+                    *) missing_sums="${missing_sums} ${archive}" ;;
+                  esac
+                done
+                if [ -z "$missing_sums" ]; then
+                  echo "Release $TAG carries SHA256SUMS and all three CLI archives (poll $poll of $POLLS)"
+                  exit 0
+                else
+                  state="SHA256SUMS does not list${missing_sums}"
+                fi
+              fi
+            else
+              state="the release could not be read"
+            fi
+            echo "Poll $poll of $POLLS: $state"
+            if [ "$poll" -lt "$POLLS" ]; then
+              sleep "$POLL_SECONDS"
+            fi
+          done
+          echo "::error::After $POLLS polls $POLL_SECONDS seconds apart, release $TAG is not ready for packaging: $state"
+          exit 1
+
+      - name: Generate native package-manager manifests
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          node --input-type=module <<'NODE'
+          import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+          import { dirname, join } from "node:path";
+
+          const tag = process.env.TAG ?? "";
+          const repo = process.env.GH_REPO ?? "";
+          const runnerTemp = process.env.RUNNER_TEMP ?? "";
+
+          const TAG_RE = /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$/;
+          const REPO_RE = /^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/;
+          const SUM_LINE_RE = /^([0-9a-fA-F]{64}) [ *]([A-Za-z0-9][A-Za-z0-9._+-]*)$/;
+
+          if (!TAG_RE.test(tag)) {
+            throw new Error(`Invalid release tag: ${JSON.stringify(tag)}`);
+          }
+          if (!REPO_RE.test(repo)) {
+            throw new Error(`Invalid repository slug: ${JSON.stringify(repo)}`);
+          }
+          const [ownerSeg, nameSeg] = repo.split("/");
+          if (ownerSeg === "." || ownerSeg === ".." || nameSeg === "." || nameSeg === "..") {
+            throw new Error(`Invalid repository segment in: ${JSON.stringify(repo)}`);
+          }
+          if (!runnerTemp) {
+            throw new Error("RUNNER_TEMP is unset");
+          }
+
+          const version = tag.slice(1);
+          const sumsPath = join(runnerTemp, "sums", "SHA256SUMS");
+          const outDir = join(runnerTemp, "package-manifests");
+          const rawSums = readFileSync(sumsPath, "utf8");
+          const stripped = rawSums.startsWith("\uFEFF") ? rawSums.slice(1) : rawSums;
+          const lines = stripped.split(/\r?\n/);
+          if (lines.length > 0 && lines[lines.length - 1] === "") {
+            lines.pop();
+          }
+          if (lines.length === 0) {
+            throw new Error("SHA256SUMS lists no files");
+          }
+
+          const parsed = {};
+          for (let i = 0; i < lines.length; i += 1) {
+            const match = SUM_LINE_RE.exec(lines[i]);
+            if (!match) {
+              throw new Error(`SHA256SUMS line ${i + 1} is malformed`);
+            }
+            const digest = match[1].toLowerCase();
+            const filename = match[2];
+            if (filename === "SHA256SUMS") {
+              throw new Error(`SHA256SUMS line ${i + 1} lists itself`);
+            }
+            if (Object.hasOwn(parsed, filename)) {
+              throw new Error(`SHA256SUMS lists duplicate entry ${JSON.stringify(filename)}`);
+            }
+            parsed[filename] = digest;
+          }
+
+          const winArchive = `platonic-cli-v${version}-x86_64-pc-windows-msvc.zip`;
+          const linArchive = `platonic-cli-v${version}-x86_64-unknown-linux-gnu.tar.gz`;
+          const macArchive = `platonic-cli-v${version}-aarch64-apple-darwin.tar.gz`;
+          for (const req of [winArchive, linArchive, macArchive]) {
+            if (!Object.hasOwn(parsed, req)) {
+              throw new Error(`SHA256SUMS is missing required CLI archive: ${req}`);
+            }
+          }
+
+          const winHash = parsed[winArchive];
+          const linHash = parsed[linArchive];
+          const macHash = parsed[macArchive];
+          const macSri = `sha256-${Buffer.from(macHash, "hex").toString("base64")}`;
+          const linSri = `sha256-${Buffer.from(linHash, "hex").toString("base64")}`;
+
+          const DESCRIPTION = "Local keyword and concept search CLI and MCP server for Zotero";
+          const PUBLISHER = "Platoverse";
+          const CLI_BIN = "platonic";
+          const PACKAGE_NAME = CLI_BIN;
+          const FORMULA_CLASS = "Platonic";
+          const WINGET_ID = `${PUBLISHER}.${FORMULA_CLASS}`;
+          const WINGET_VER = "1.9.0";
+          const LICENSE = "LICENSE-FIRST-PARTY.txt";
+          const NOTICES = "THIRD-PARTY-NOTICES.txt";
+          const dlUrl = (f) => `https://github.com/${repo}/releases/download/v${version}/${f}`;
+
+          const homebrewRb =
+            [
+              `class ${FORMULA_CLASS} < Formula`,
+              `  desc "${DESCRIPTION}"`,
+              `  homepage "https://github.com/${repo}"`,
+              `  license :cannot_represent`,
+              ``,
+              `  on_macos do`,
+              `    depends_on arch: :arm64`,
+              `    url "${dlUrl(macArchive)}"`,
+              `    sha256 "${macHash}"`,
+              `  end`,
+              ``,
+              `  on_linux do`,
+              `    depends_on arch: :x86_64`,
+              `    url "${dlUrl(linArchive)}"`,
+              `    sha256 "${linHash}"`,
+              `  end`,
+              ``,
+              `  def install`,
+              `    bin.install "platonic"`,
+              `    doc.install "${LICENSE}" if File.exist?("${LICENSE}")`,
+              `    doc.install "${NOTICES}" if File.exist?("${NOTICES}")`,
+              `  end`,
+              ``,
+              `  test do`,
+              `    assert_match version.to_s, shell_output("#{bin}/platonic --version")`,
+              `  end`,
+              `end`,
+            ].join("\n") + "\n";
+
+          const winFolder = `platonic-cli-v${version}-x86_64-pc-windows-msvc`;
+          const scoopJson =
+            JSON.stringify(
+              {
+                version,
+                description: DESCRIPTION,
+                homepage: `https://github.com/${repo}`,
+                license: {
+                  identifier: "Proprietary",
+                  url: `https://github.com/${repo}/blob/main/${LICENSE}`,
+                },
+                architecture: {
+                  "64bit": {
+                    url: dlUrl(winArchive),
+                    hash: winHash,
+                    extract_dir: winFolder,
+                  },
+                },
+                bin: "platonic.exe",
+                checkver: "github",
+                autoupdate: {
+                  architecture: {
+                    "64bit": {
+                      url: `https://github.com/${repo}/releases/download/v$version/platonic-cli-v$version-x86_64-pc-windows-msvc.zip`,
+                      extract_dir: "platonic-cli-v$version-x86_64-pc-windows-msvc",
+                    },
+                  },
+                  hash: {
+                    url: "$baseurl/SHA256SUMS",
+                  },
+                },
+              },
+              null,
+              2,
+            ) + "\n";
+
+          const wingetDir = `winget/manifests/${PUBLISHER[0].toLowerCase()}/${PUBLISHER}/${FORMULA_CLASS}/${version}`;
+          const wingetVersion =
+            [
+              `# Created with generate-package-manifests.mjs`,
+              `# yaml-language-server: $schema=https://aka.ms/winget-manifest.version.${WINGET_VER}.schema.json`,
+              ``,
+              `PackageIdentifier: ${WINGET_ID}`,
+              `PackageVersion: ${version}`,
+              `DefaultLocale: en-US`,
+              `ManifestType: version`,
+              `ManifestVersion: ${WINGET_VER}`,
+            ].join("\n") + "\n";
+
+          const wingetInstaller =
+            [
+              `# Created with generate-package-manifests.mjs`,
+              `# yaml-language-server: $schema=https://aka.ms/winget-manifest.installer.${WINGET_VER}.schema.json`,
+              ``,
+              `PackageIdentifier: ${WINGET_ID}`,
+              `PackageVersion: ${version}`,
+              `InstallerType: zip`,
+              `NestedInstallerType: portable`,
+              `NestedInstallerFiles:`,
+              `- RelativeFilePath: ${winFolder}\\platonic.exe`,
+              `  PortableCommandAlias: ${CLI_BIN}`,
+              `Installers:`,
+              `- Architecture: x64`,
+              `  InstallerUrl: ${dlUrl(winArchive)}`,
+              `  InstallerSha256: ${winHash.toUpperCase()}`,
+              `ManifestType: installer`,
+              `ManifestVersion: ${WINGET_VER}`,
+            ].join("\n") + "\n";
+
+          const wingetLocale =
+            [
+              `# Created with generate-package-manifests.mjs`,
+              `# yaml-language-server: $schema=https://aka.ms/winget-manifest.defaultLocale.${WINGET_VER}.schema.json`,
+              ``,
+              `PackageIdentifier: ${WINGET_ID}`,
+              `PackageVersion: ${version}`,
+              `PackageLocale: en-US`,
+              `Publisher: ${PUBLISHER}`,
+              `PublisherUrl: https://github.com/${PUBLISHER}`,
+              `PublisherSupportUrl: https://github.com/${repo}/issues`,
+              `PackageName: Platonic Search CLI`,
+              `PackageUrl: https://github.com/${repo}`,
+              `License: Proprietary`,
+              `LicenseUrl: https://github.com/${repo}/blob/main/${LICENSE}`,
+              `ShortDescription: ${DESCRIPTION}`,
+              `Tags:`,
+              `- zotero`,
+              `- semantic-search`,
+              `- mcp`,
+              `- cli`,
+              `- research`,
+              `- academic`,
+              `ReleaseNotesUrl: https://github.com/${repo}/releases/tag/v${version}`,
+              `ManifestType: defaultLocale`,
+              `ManifestVersion: ${WINGET_VER}`,
+            ].join("\n") + "\n";
+
+          const pkgver = version.replaceAll("-", "_");
+          const aurFolder = "platonic-cli-v${_pkgver}-x86_64-unknown-linux-gnu";
+          const aurPkgbuild =
+            [
+              `pkgname=${PACKAGE_NAME}`,
+              `pkgver=${pkgver}`,
+              `_pkgver=${version}`,
+              `pkgrel=1`,
+              `pkgdesc='${DESCRIPTION}'`,
+              `arch=('x86_64')`,
+              `url="https://github.com/${repo}"`,
+              `license=('LicenseRef-Proprietary')`,
+              `depends=('glibc' 'gcc-libs')`,
+              `options=('!strip' '!debug')`,
+              `source_x86_64=("https://github.com/${repo}/releases/download/v\${_pkgver}/${aurFolder}.tar.gz")`,
+              `sha256sums_x86_64=('${linHash}')`,
+              ``,
+              `package() {`,
+              `  install -Dm755 "$srcdir/${aurFolder}/platonic" "$pkgdir/usr/bin/platonic"`,
+              `  install -Dm644 "$srcdir/${aurFolder}/${LICENSE}" "$pkgdir/usr/share/licenses/$pkgname/${LICENSE}"`,
+              `  if [ -f "$srcdir/${aurFolder}/${NOTICES}" ]; then`,
+              `    install -Dm644 "$srcdir/${aurFolder}/${NOTICES}" "$pkgdir/usr/share/licenses/$pkgname/${NOTICES}"`,
+              `  fi`,
+              `}`,
+            ].join("\n") + "\n";
+
+          const aurSrcinfo =
+            [
+              `pkgbase = ${PACKAGE_NAME}`,
+              `\tpkgdesc = ${DESCRIPTION}`,
+              `\tpkgver = ${pkgver}`,
+              `\tpkgrel = 1`,
+              `\turl = https://github.com/${repo}`,
+              `\tarch = x86_64`,
+              `\tlicense = LicenseRef-Proprietary`,
+              `\tdepends = glibc`,
+              `\tdepends = gcc-libs`,
+              `\toptions = !strip`,
+              `\toptions = !debug`,
+              `\tsource_x86_64 = ${dlUrl(linArchive)}`,
+              `\tsha256sums_x86_64 = ${linHash}`,
+              ``,
+              `pkgname = ${PACKAGE_NAME}`,
+            ].join("\n") + "\n";
+
+          const nixFlake =
+            [
+              `{`,
+              `  description = "${DESCRIPTION}";`,
+              ``,
+              `  inputs = {`,
+              `    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";`,
+              `  };`,
+              ``,
+              `  outputs = { self, nixpkgs }:`,
+              `    let`,
+              `      version = "${version}";`,
+              `      sources = {`,
+              `        aarch64-darwin = {`,
+              `          url = "${dlUrl(macArchive)}";`,
+              `          hash = "${macSri}";`,
+              `        };`,
+              `        x86_64-linux = {`,
+              `          url = "${dlUrl(linArchive)}";`,
+              `          hash = "${linSri}";`,
+              `        };`,
+              `      };`,
+              `      supportedSystems = builtins.attrNames sources;`,
+              `      forEachSystem = f:`,
+              `        nixpkgs.lib.genAttrs supportedSystems (system:`,
+              `          f {`,
+              `            inherit system;`,
+              `            pkgs = import nixpkgs {`,
+              `              inherit system;`,
+              `              config.allowUnfree = true;`,
+              `            };`,
+              `          });`,
+              `    in`,
+              `    {`,
+              `      packages = forEachSystem ({ system, pkgs }:`,
+              `        let`,
+              `          srcInfo = sources.\${system};`,
+              `          ${PACKAGE_NAME} = pkgs.stdenvNoCC.mkDerivation {`,
+              `            pname = "${PACKAGE_NAME}";`,
+              `            inherit version;`,
+              `            src = pkgs.fetchurl {`,
+              `              inherit (srcInfo) url hash;`,
+              `            };`,
+              `            nativeBuildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [`,
+              `              pkgs.autoPatchelfHook`,
+              `            ];`,
+              `            buildInputs = pkgs.lib.optionals pkgs.stdenv.hostPlatform.isLinux [`,
+              `              pkgs.stdenv.cc.cc.lib`,
+              `            ];`,
+              `            dontConfigure = true;`,
+              `            dontBuild = true;`,
+              `            dontStrip = true;`,
+              `            installPhase = ''`,
+              `              runHook preInstall`,
+              `              install -Dm755 ./platonic "$out/bin/platonic"`,
+              `              if [ -f ${LICENSE} ]; then`,
+              `                install -Dm644 ${LICENSE} "$out/share/licenses/${PACKAGE_NAME}/${LICENSE}"`,
+              `              fi`,
+              `              if [ -f ${NOTICES} ]; then`,
+              `                install -Dm644 ${NOTICES} "$out/share/licenses/${PACKAGE_NAME}/${NOTICES}"`,
+              `              fi`,
+              `              runHook postInstall`,
+              `            '';`,
+              `            meta = {`,
+              `              description = "${DESCRIPTION}";`,
+              `              homepage = "https://github.com/${repo}";`,
+              `              license = pkgs.lib.licenses.unfree;`,
+              `              mainProgram = "platonic";`,
+              `              platforms = supportedSystems;`,
+              `            };`,
+              `          };`,
+              `        in`,
+              `        {`,
+              `          default = ${PACKAGE_NAME};`,
+              `          inherit ${PACKAGE_NAME};`,
+              `        });`,
+              ``,
+              `      apps = forEachSystem ({ system, ... }: {`,
+              `        default = {`,
+              `          type = "app";`,
+              `          program = "\${self.packages.\${system}.default}/bin/platonic";`,
+              `        };`,
+              `      });`,
+              `    };`,
+              `}`,
+            ].join("\n") + "\n";
+
+          const outputs = {
+            [`homebrew/Formula/${PACKAGE_NAME}.rb`]: homebrewRb,
+            [`scoop/bucket/${PACKAGE_NAME}.json`]: scoopJson,
+            [`${wingetDir}/${WINGET_ID}.yaml`]: wingetVersion,
+            [`${wingetDir}/${WINGET_ID}.installer.yaml`]: wingetInstaller,
+            [`${wingetDir}/${WINGET_ID}.locale.en-US.yaml`]: wingetLocale,
+            [`aur/${PACKAGE_NAME}/PKGBUILD`]: aurPkgbuild,
+            [`aur/${PACKAGE_NAME}/.SRCINFO`]: aurSrcinfo,
+            "nix/flake.nix": nixFlake,
+          };
+
+          rmSync(outDir, { recursive: true, force: true });
+          const sorted = Object.keys(outputs).sort();
+          for (const rel of sorted) {
+            const dest = join(outDir, ...rel.split("/"));
+            mkdirSync(dirname(dest), { recursive: true });
+            writeFileSync(dest, outputs[rel], "utf8");
+          }
+          console.log(`Generated ${sorted.length} package manifest files for ${tag} (${repo})`);
+          for (const rel of sorted) {
+            console.log(`  ${rel}`);
+          }
+          NODE
+
+      - name: Upload generated package manifests
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2, SHA-pinned 2026-11-28
+        with:
+          name: package-manifests-${{ github.event.release.tag_name || inputs.tag }}
+          path: ${{ runner.temp }}/package-manifests
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Publish to Homebrew tap, Scoop bucket, and Winget
+        env:
+          PACKAGE_PUBLISH_TOKEN: ${{ secrets.PACKAGE_PUBLISH_TOKEN }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+          SCOOP_BUCKET_TOKEN: ${{ secrets.SCOOP_BUCKET_TOKEN }}
+          WINGET_GITHUB_TOKEN: ${{ secrets.WINGET_GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          shopt -s inherit_errexit
+          tag_re='^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$'
+          if ! [[ $TAG =~ $tag_re ]]; then
+            echo "::error::$TAG is not a release tag"
+            exit 1
+          fi
+          repo_re='^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$'
+          if ! [[ $GH_REPO =~ $repo_re ]]; then
+            echo "::error::$GH_REPO is not a valid repository slug"
+            exit 1
+          fi
+
+          VERSION="${TAG#v}"
+          OWNER="${GH_REPO%%/*}"
+          REPO_NAME="${GH_REPO#*/}"
+          if [ "$OWNER" = "." ] || [ "$OWNER" = ".." ] || [ "$REPO_NAME" = "." ] || [ "$REPO_NAME" = ".." ]; then
+            echo "::error::$GH_REPO contains an invalid repository path segment"
+            exit 1
+          fi
+          MANIFESTS_DIR="$RUNNER_TEMP/package-manifests"
+          PACKAGE_NAME="platonic"
+          WINGET_PKG_NAME="Platonic"
+          WINGET_PKG_ID="Platoverse.${WINGET_PKG_NAME}"
+          WINGET_PKG_DIR="manifests/p/Platoverse/${WINGET_PKG_NAME}"
+          WINGET_REL_DIR="${WINGET_PKG_DIR}/${VERSION}"
+
+          append_summary() {
+            if [ -n "${GITHUB_STEP_SUMMARY:-}" ]; then
+              printf '%s\n' "$*" >> "$GITHUB_STEP_SUMMARY"
+            fi
+            printf '%s\n' "$*"
+          }
+
+          if [ "${DRY_RUN:-false}" = "true" ]; then
+            append_summary "## Package manifests (${TAG} — dry run)"
+            append_summary ""
+            append_summary "Generated all five native package-manager bundles (Homebrew, Scoop, Winget, AUR, Nix) and uploaded them as workflow artifact \`package-manifests-${TAG}\`."
+            append_summary "Dry run was requested, so no external tap, bucket, or Winget repository was modified."
+            exit 0
+          fi
+
+          if [ "${IS_PRERELEASE:-false}" = "true" ] || [[ "$VERSION" == *-* ]]; then
+            append_summary "## Package manifests (${TAG} — pre-release)"
+            append_summary ""
+            append_summary "Generated all five native package-manager bundles (Homebrew, Scoop, Winget, AUR, Nix) and uploaded them as workflow artifact \`package-manifests-${TAG}\`."
+            append_summary "Pre-release versions are not pushed to Homebrew, Scoop, or Winget."
+            exit 0
+          fi
+
+          HOMEBREW_TOKEN="${HOMEBREW_TAP_TOKEN:-${PACKAGE_PUBLISH_TOKEN:-}}"
+          SCOOP_TOKEN="${SCOOP_BUCKET_TOKEN:-${PACKAGE_PUBLISH_TOKEN:-}}"
+          WINGET_TOKEN="${WINGET_GITHUB_TOKEN:-${PACKAGE_PUBLISH_TOKEN:-}}"
+
+          if [ -z "$HOMEBREW_TOKEN" ] && [ -z "$SCOOP_TOKEN" ] && [ -z "$WINGET_TOKEN" ]; then
+            append_summary "## Package manifests (${TAG})"
+            append_summary ""
+            append_summary "Generated all five native package-manager bundles (Homebrew, Scoop, Winget, AUR, Nix) and uploaded them as workflow artifact \`package-manifests-${TAG}\`."
+            append_summary ""
+            append_summary "Automatic publishing to \`${OWNER}/homebrew-tap\`, \`${OWNER}/scoop-bucket\`, and \`microsoft/winget-pkgs\` was skipped because neither per-target secrets (\`HOMEBREW_TAP_TOKEN\`, \`SCOOP_BUCKET_TOKEN\`, \`WINGET_GITHUB_TOKEN\`) nor \`PACKAGE_PUBLISH_TOKEN\` are set."
+            append_summary ""
+            append_summary "To enable automatic publishing on future releases:"
+            append_summary "1. Prefer per-target tokens: fine-grained PATs for \`HOMEBREW_TAP_TOKEN\` (\`${OWNER}/homebrew-tap\`, Contents read/write) and \`SCOOP_BUCKET_TOKEN\` (\`${OWNER}/scoop-bucket\`, Contents read/write), and a classic PAT with \`public_repo\` scope for \`WINGET_GITHUB_TOKEN\` (single-owner fine-grained PATs return HTTP 403 when opening cross-org PRs on \`microsoft/winget-pkgs\`; alternatively submit Winget PRs manually or via \`wingetcreate\`). \`PACKAGE_PUBLISH_TOKEN\` remains supported as a fallback."
+            append_summary "2. Add the secret(s) (\`HOMEBREW_TAP_TOKEN\`, \`SCOOP_BUCKET_TOKEN\`, \`WINGET_GITHUB_TOKEN\`, or \`PACKAGE_PUBLISH_TOKEN\`) in Settings -> Secrets and variables -> Actions."
+            append_summary "3. AUR (\`${PACKAGE_NAME}\`) and Nix (\`flake.nix\`) bundles remain available in the workflow artifact for manual AUR SSH publication and flake consumers."
+            exit 0
+          fi
+
+          HOMEBREW_AUTH=""
+          SCOOP_AUTH=""
+          WINGET_AUTH=""
+          if [ -n "$HOMEBREW_TOKEN" ]; then
+            HOMEBREW_AUTH=$(printf 'x-access-token:%s' "$HOMEBREW_TOKEN" | base64 | tr -d '\n')
+            printf '::add-mask::%s\n' "$HOMEBREW_AUTH"
+          fi
+          if [ -n "$SCOOP_TOKEN" ]; then
+            SCOOP_AUTH=$(printf 'x-access-token:%s' "$SCOOP_TOKEN" | base64 | tr -d '\n')
+            printf '::add-mask::%s\n' "$SCOOP_AUTH"
+          fi
+          if [ -n "$WINGET_TOKEN" ]; then
+            WINGET_AUTH=$(printf 'x-access-token:%s' "$WINGET_TOKEN" | base64 | tr -d '\n')
+            printf '::add-mask::%s\n' "$WINGET_AUTH"
+          fi
+
+          REPOS_DIR="$RUNNER_TEMP/publish-repos"
+          trap 'rm -rf -- "$REPOS_DIR"' EXIT
+          mkdir -p -- "$REPOS_DIR"
+
+          git_github() {
+            local auth_header="$1"
+            shift
+            GIT_TERMINAL_PROMPT=0 \
+              GIT_CONFIG_COUNT=1 \
+              GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+              GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${auth_header}" \
+              git -c credential.helper= -c core.askPass=true "$@"
+          }
+
+          PUBLISH_RESULT=""
+          publish_repo_file() {
+            local token="$1"
+            local auth_header="$2"
+            local repo_slug="$3"
+            local src_file="$4"
+            local dst_rel="$5"
+            local message="$6"
+            local work_dir="$7"
+            local default_branch=""
+            PUBLISH_RESULT=""
+
+            if [ -z "$token" ]; then
+              PUBLISH_RESULT="skipped (no publish token configured)"
+              return 0
+            fi
+
+            if ! default_branch=$(GH_TOKEN="$token" gh repo view "$repo_slug" --json defaultBranchRef --jq '.defaultBranchRef.name' 2>/dev/null) || [ -z "$default_branch" ]; then
+              echo "::warning::Repository ${repo_slug} is not accessible; skipping." >&2
+              PUBLISH_RESULT="skipped (repository not found or inaccessible)"
+              return 0
+            fi
+
+            rm -rf -- "$work_dir"
+            git_github "$auth_header" clone --depth 1 --branch "$default_branch" "https://github.com/${repo_slug}.git" "$work_dir"
+            mkdir -p -- "$(dirname "$work_dir/$dst_rel")"
+            cp -- "$src_file" "$work_dir/$dst_rel"
+            git -C "$work_dir" config user.name "Platoverse Release Automation"
+            git -C "$work_dir" config user.email "noreply@github.com"
+            git -C "$work_dir" add -- "$dst_rel"
+            if git -C "$work_dir" diff --cached --quiet; then
+              PUBLISH_RESULT="already up to date (${default_branch})"
+              return 0
+            fi
+            git -C "$work_dir" commit -m "$message"
+            git_github "$auth_header" -C "$work_dir" push origin "HEAD:refs/heads/${default_branch}"
+            PUBLISH_RESULT="updated ${dst_rel} on ${default_branch}"
+          }
+
+          publish_repo_file \
+            "$HOMEBREW_TOKEN" \
+            "$HOMEBREW_AUTH" \
+            "${OWNER}/homebrew-tap" \
+            "$MANIFESTS_DIR/homebrew/Formula/${PACKAGE_NAME}.rb" \
+            "Formula/${PACKAGE_NAME}.rb" \
+            "${PACKAGE_NAME} ${VERSION}" \
+            "$REPOS_DIR/homebrew-tap"
+          HOMEBREW_STATUS="$PUBLISH_RESULT"
+
+          publish_repo_file \
+            "$SCOOP_TOKEN" \
+            "$SCOOP_AUTH" \
+            "${OWNER}/scoop-bucket" \
+            "$MANIFESTS_DIR/scoop/bucket/${PACKAGE_NAME}.json" \
+            "bucket/${PACKAGE_NAME}.json" \
+            "${PACKAGE_NAME}: update to ${VERSION}" \
+            "$REPOS_DIR/scoop-bucket"
+          SCOOP_STATUS="$PUBLISH_RESULT"
+
+          if [ -z "$WINGET_TOKEN" ]; then
+            WINGET_STATUS="skipped (no publish token configured)"
+          else
+            WINGET_STATUS="skipped (fork ${OWNER}/winget-pkgs not found)"
+            if winget_branch_base=$(GH_TOKEN="$WINGET_TOKEN" gh repo view "${OWNER}/winget-pkgs" --json defaultBranchRef --jq '.defaultBranchRef.name' 2>/dev/null) && [ -n "$winget_branch_base" ]; then
+              # Sync the fork from upstream microsoft/winget-pkgs master before branching so the PR
+              # starts cleanly on current master. Requires a classic `public_repo` PAT in
+              # WINGET_GITHUB_TOKEN (single-owner fine-grained PATs fail HTTP 403 on cross-org PRs).
+              GH_TOKEN="$WINGET_TOKEN" gh repo sync "${OWNER}/winget-pkgs" --source microsoft/winget-pkgs --branch "$winget_branch_base"
+              winget_dir="$REPOS_DIR/winget-pkgs"
+              winget_branch="${PACKAGE_NAME}-${VERSION}"
+              winget_pr_head="${OWNER}:${winget_branch}"
+              winget_pr_body="Automated manifest update for Platonic Search CLI ${TAG} from https://github.com/${GH_REPO}/releases/tag/${TAG}."
+              rm -rf -- "$winget_dir"
+              git_github "$WINGET_AUTH" clone --depth 1 --no-checkout --branch "$winget_branch_base" "https://github.com/${OWNER}/winget-pkgs.git" "$winget_dir"
+              git -C "$winget_dir" sparse-checkout init --cone
+              git -C "$winget_dir" sparse-checkout set "$WINGET_PKG_DIR"
+              git -C "$winget_dir" checkout -B "$winget_branch"
+              winget_pr_prefix="New package"
+              if [ -d "$winget_dir/$WINGET_PKG_DIR" ] && [ -n "$(find "$winget_dir/$WINGET_PKG_DIR" -mindepth 2 -maxdepth 2 -type f -name '*.yaml' -print -quit)" ]; then
+                winget_pr_prefix="New version"
+              fi
+              winget_title="${winget_pr_prefix}: ${WINGET_PKG_ID} version ${VERSION}"
+              winget_find_open_pr() {
+                GH_TOKEN="$WINGET_TOKEN" gh api \
+                  --method GET \
+                  "repos/microsoft/winget-pkgs/pulls" \
+                  -f state=open \
+                  -f "head=${winget_pr_head}" \
+                  --jq '.[0].html_url // ""'
+              }
+              winget_create_pr() {
+                # `gh pr create --head <org>:<branch>` does not support organization forks (cli/cli#10093);
+                # call the GitHub REST pulls endpoint directly with `<owner>:<branch>`.
+                GH_TOKEN="$WINGET_TOKEN" gh api \
+                  --method POST \
+                  "repos/microsoft/winget-pkgs/pulls" \
+                  -f "title=${winget_title}" \
+                  -f "head=${winget_pr_head}" \
+                  -f "base=master" \
+                  -f "body=${winget_pr_body}" \
+                  --jq '.html_url'
+              }
+              mkdir -p -- "$winget_dir/$WINGET_REL_DIR"
+              cp -- "$MANIFESTS_DIR/winget/$WINGET_REL_DIR/"*.yaml "$winget_dir/$WINGET_REL_DIR/"
+              git -C "$winget_dir" config user.name "Platoverse Release Automation"
+              git -C "$winget_dir" config user.email "noreply@github.com"
+              git -C "$winget_dir" add -- "$WINGET_REL_DIR"
+              if git -C "$winget_dir" diff --cached --quiet; then
+                WINGET_STATUS="already up to date (${winget_branch_base})"
+              else
+                git -C "$winget_dir" commit -m "$winget_title"
+                git_github "$WINGET_AUTH" -C "$winget_dir" fetch --depth 1 origin "refs/heads/${winget_branch}:refs/remotes/origin/${winget_branch}" 2>/dev/null || true
+                winget_remote_oid=""
+                if winget_remote_oid=$(git -C "$winget_dir" rev-parse --verify "refs/remotes/origin/${winget_branch}" 2>/dev/null); then
+                  if git -C "$winget_dir" diff --quiet "refs/remotes/origin/${winget_branch}" HEAD -- "$WINGET_REL_DIR"; then
+                    existing_pr=$(winget_find_open_pr)
+                    if [ -n "$existing_pr" ]; then
+                      WINGET_STATUS="already up to date (${existing_pr})"
+                    else
+                      pr_url=$(winget_create_pr)
+                      WINGET_STATUS="opened PR (${pr_url})"
+                    fi
+                  else
+                    # Shallow single-branch clones do not include `${winget_branch}` in remote.origin.fetch,
+                    # so bare `--force-with-lease` fails with "(stale info)". Pin the exact fetched OID.
+                    git_github "$WINGET_AUTH" -C "$winget_dir" push "--force-with-lease=refs/heads/${winget_branch}:${winget_remote_oid}" origin "HEAD:refs/heads/${winget_branch}"
+                    existing_pr=$(winget_find_open_pr)
+                    if [ -n "$existing_pr" ]; then
+                      WINGET_STATUS="updated existing PR (${existing_pr})"
+                    else
+                      pr_url=$(winget_create_pr)
+                      WINGET_STATUS="opened PR (${pr_url})"
+                    fi
+                  fi
+                else
+                  git_github "$WINGET_AUTH" -C "$winget_dir" push "--force-with-lease=refs/heads/${winget_branch}:" origin "HEAD:refs/heads/${winget_branch}"
+                  existing_pr=$(winget_find_open_pr)
+                  if [ -n "$existing_pr" ]; then
+                    WINGET_STATUS="updated existing PR (${existing_pr})"
+                  else
+                    pr_url=$(winget_create_pr)
+                    WINGET_STATUS="opened PR (${pr_url})"
+                  fi
+                fi
+              fi
+            fi
+          fi
+
+          append_summary "## Package manifests (${TAG})"
+          append_summary ""
+          append_summary "| Target | Outcome |"
+          append_summary "| --- | --- |"
+          append_summary "| Homebrew (\`${OWNER}/homebrew-tap\`) | ${HOMEBREW_STATUS} |"
+          append_summary "| Scoop (\`${OWNER}/scoop-bucket\`) | ${SCOOP_STATUS} |"
+          append_summary "| Winget (\`microsoft/winget-pkgs\`) | ${WINGET_STATUS} |"
+          append_summary "| AUR (\`${PACKAGE_NAME}\`) | uploaded in artifact \`package-manifests-${TAG}\` |"
+          append_summary "| Nix (\`flake.nix\`) | uploaded in artifact \`package-manifests-${TAG}\` |"

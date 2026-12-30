@@ -1,0 +1,399 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900">
+  <title>Platonic Search · Hybrid Retrieval &amp; Passage Pipeline</title>
+  <desc>From a Zotero query to grounded PDF passages. A compact key to signals and paths sits at the top right of the header. A five-stage ribbon (query, retrieve, fuse, rerank, return) stands above the pipeline, one tab over each stage column: query and scope with optional Deep Search; four equal local signals inside the encrypted plato.db index (exact identifier, lexical BM25, semantic embeddings, visual page bands); fusion; an optional local reranker with a bypass; and grounded passages returned to Zotero. Below the base line sit three panels: BM25 field weights, the eight-band page folio, and a pipeline ledger of keys A to H.</desc>
+  <defs>
+    <pattern id="hatch-off-by-default" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="1" height="3" fill="#66635C" fill-opacity="0.30"/>
+    </pattern>
+    <pattern id="hatch-pillar" x="1.75" y="0" width="3" height="3" patternUnits="userSpaceOnUse">
+      <rect width="3" height="3" fill="#FFFFFF"/>
+      <path d="M1.5,0V3" fill="none" stroke="#4A463F" stroke-width="0.5" stroke-opacity="0.6"/>
+    </pattern>
+  </defs>
+  <g id="ground">
+    <rect x="0" y="0" width="1600" height="900" fill="#F7F6F2"/>
+  </g>
+  <g id="frame">
+      <rect x="24.5" y="31.25" width="22" height="836.5" fill="#ECE7DA"/>
+      <rect x="20.5" y="20.25" width="30" height="11" fill="#ECE7DA"/>
+      <rect x="20.5" y="867.75" width="30" height="12" fill="#ECE7DA"/>
+      <path d="M30,39.25V859.75M35.5,39.25V859.75M41,39.25V859.75" fill="none" stroke="#D3CCBB" stroke-width="1"/>
+      <path d="M24.5,31.25V867.75M46.5,31.25V867.75" fill="none" stroke="#907521" stroke-width="1"/>
+      <path d="M20.5,31.25H50.5M20.5,867.75H50.5" fill="none" stroke="#907521" stroke-width="1"/>
+      <path d="M20.5,20.25V31.25M50.5,20.25V31.25M20.5,867.75V879.75M50.5,867.75V879.75" fill="none" stroke="#907521" stroke-width="1"/>
+      <rect x="1553.5" y="31.25" width="22" height="836.5" fill="#ECE7DA"/>
+      <rect x="1549.5" y="20.25" width="30" height="11" fill="#ECE7DA"/>
+      <rect x="1549.5" y="867.75" width="30" height="12" fill="#ECE7DA"/>
+      <path d="M1559,39.25V859.75M1564.5,39.25V859.75M1570,39.25V859.75" fill="none" stroke="#D3CCBB" stroke-width="1"/>
+      <path d="M1553.5,31.25V867.75M1575.5,31.25V867.75" fill="none" stroke="#907521" stroke-width="1"/>
+      <path d="M1549.5,31.25H1579.5M1549.5,867.75H1579.5" fill="none" stroke="#907521" stroke-width="1"/>
+      <path d="M1549.5,20.25V31.25M1579.5,20.25V31.25M1549.5,867.75V879.75M1579.5,867.75V879.75" fill="none" stroke="#907521" stroke-width="1"/>
+      <path d="M20.5,20.25H1579.5M20.5,879.75H1579.5" fill="none" stroke="#907521" stroke-width="1.5" stroke-linecap="square"/>
+    </g>
+  <g id="header">
+    <g id="emblem-wing-dividers" transform="translate(72.34 52.20) scale(0.0692)" fill="#1A1917">
+      <path d="M 411.33 400.44 A 234.79 234.79 0 0 0 679.68 98.19 L 656.38 119.29 A 206.57 206.57 0 0 1 416.71 372.73 Z"/>
+      <line x1="405.80" y1="388.02" x2="379.61" y2="388.02" stroke="#1A1917" stroke-width="5.73" stroke-linecap="round"/>
+      <path d="M 392.70 383.44 C 379.61 384.75, 379.61 372.31, 391.39 373.62 Q 394.01 381.48, 392.70 383.44 Z"/>
+      <path d="M 392.70 392.61 C 379.61 391.30, 379.61 403.74, 391.39 402.43 Q 394.01 394.57, 392.70 392.61 Z"/>
+      <path d="M 425.35 185.02 L 341.86 906.98 L 426.95 328.43 Q 429.28 285.21, 450.23 276.70 Q 471.19 285.21, 473.51 328.43 L 537.98 896.50 L 480.35 185.02 Z"/>
+      <rect x="428.45" y="173.24" width="49.07" height="11.45" rx="4"/>
+      <circle cx="452.98" cy="149.66" r="23.41"/>
+    </g>
+    <text id="header-kicker" x="136" y="60" font-family="'Segoe UI', Arial, sans-serif" font-size="10" letter-spacing="1.2" fill="#66635C" style="text-transform: uppercase">Platonic Search</text>
+    <text id="header-title" x="136" y="90" font-family="Georgia, 'Times New Roman', serif" font-size="26" fill="#1A1917">Hybrid Retrieval &amp; Passage Pipeline</text>
+    <text id="header-subtitle" x="136" y="114" font-family="Georgia, 'Times New Roman', serif" font-size="12.5" font-style="italic" fill="#4A463F">From a Zotero query to grounded PDF passages across four equal local signals on encrypted <tspan font-family="Consolas, 'Courier New', monospace" font-size="11.5" font-style="normal">plato.db</tspan></text>
+  </g>
+  <g id="header-key">
+    <text id="key-heading" x="1076" y="65" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" letter-spacing="1.2" fill="#66635C">KEY · SIGNALS &amp; PATHS</text>
+    <path id="key-rule" d="M1076,71.25H1528" fill="none" stroke="#66635C" stroke-width="0.5"/>
+    <g id="key-signal-swatches" fill="none" stroke="#1A1917" stroke-width="1.35">
+      <path d="M1076,87H1108"/>
+      <path d="M1189,87H1221" stroke-dasharray="9 3"/>
+      <path d="M1302,87H1334" stroke-dasharray="8 3 2 3"/>
+      <path d="M1415,87H1447" stroke-width="1.9" stroke-dasharray="0.01 3.99" stroke-linecap="round"/>
+    </g>
+    <g id="key-path-swatches" fill="none" stroke="#1A1917" stroke-width="1.35">
+      <path d="M1076,105H1105.6"/>
+      <path d="M1192.4,105H1218.4" stroke-dasharray="2 6"/>
+      <path d="M1302,105H1338" stroke-width="1" stroke-dasharray="4 4"/>
+    </g>
+    <g id="key-arrowheads" fill="#1A1917">
+      <polygon points="1112,105 1105,102.2 1105,107.8"/>
+      <polygon points="1225,105 1218,102.2 1218,107.8"/>
+    </g>
+    <g id="key-signal-pivots">
+      <circle cx="1108" cy="87" r="4.2" fill="#1A1917"/>
+      <circle cx="1221" cy="87" r="4.2" fill="#1A1917"/>
+      <circle cx="1334" cy="87" r="3.7" fill="#F7F6F2" stroke="#1A1917" stroke-width="1"/>
+      <path d="M1334,82.8A4.2,4.2 0 0 0 1334,91.2Z" fill="#1A1917"/>
+      <circle cx="1447" cy="87" r="3.7" fill="#F7F6F2" stroke="#1A1917" stroke-width="1"/>
+      <path d="M1447,82.8A4.2,4.2 0 0 0 1447,91.2Z" fill="#1A1917"/>
+    </g>
+    <g id="key-status-marks">
+      <circle id="key-bypass-ring" cx="1320" cy="105" r="5" fill="#F7F6F2" stroke="#1A1917" stroke-width="1.35"/>
+      <g id="key-neural-model-disc">
+        <circle cx="1447" cy="105" r="3.7" fill="#F7F6F2" stroke="#1A1917" stroke-width="1"/>
+        <path d="M1447,100.8A4.2,4.2 0 0 0 1447,109.2Z" fill="#1A1917"/>
+      </g>
+    </g>
+    <g id="key-labels" font-family="'Segoe UI', Arial, sans-serif" font-size="9.5" fill="#262626">
+      <text x="1119" y="90.3"><tspan font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#78590F">A</tspan> exact</text>
+      <text x="1232" y="90.3"><tspan font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#78590F">B</tspan> lexical</text>
+      <text x="1345" y="90.3"><tspan font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#78590F">C</tspan> semantic</text>
+      <text x="1458" y="90.3"><tspan font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#78590F">D</tspan> visual</text>
+      <text x="1119" y="108.3">Stage flow</text>
+      <text x="1232" y="108.3">Deep Search</text>
+      <text x="1345" y="108.3">Bypass when off</text>
+      <text x="1458" y="108.3">Neural model</text>
+    </g>
+  </g>
+  <g id="stage-ribbon">
+    <path id="ribbon-tabs" d="M96,135 H360 V160 H96 Z M432,135 H936 V160 H432 Z M984,135 H1140 V160 H984 Z M1164,135 H1332 V160 H1164 Z M1356,135 H1528 V160 H1356 Z" fill="#E9E3D3"/>
+    <path id="ribbon-rail" d="M96,159 H1528 V160 H96 Z" fill="#907521"/>
+    <path id="ribbon-lintels" d="M96,134 H360 V136 H96 Z M432,134 H936 V136 H432 Z M984,134 H1140 V136 H984 Z M1164,134 H1332 V136 H1164 Z M1356,134 H1528 V136 H1356 Z" fill="#1A1917"/>
+    <path id="ribbon-number-blocks" d="M96,134 H122 V160 H96 Z M432,134 H458 V160 H432 Z M984,134 H1010 V160 H984 Z M1164,134 H1190 V160 H1164 Z M1356,134 H1382 V160 H1356 Z" fill="#1A1917"/>
+    <path id="ribbon-stepped-dividers" d="M390,139 H394 V142 H398 V145 H402 V149 H398 V152 H394 V155 H390 Z M954,139 H958 V142 H962 V145 H966 V149 H962 V152 H958 V155 H954 Z M1146,139 H1150 V142 H1154 V145 H1158 V149 H1154 V152 H1150 V155 H1146 Z M1338,139 H1342 V142 H1346 V145 H1350 V149 H1346 V152 H1342 V155 H1338 Z" fill="#907521"/>
+    <g id="ribbon-numerals" font-family="'Segoe UI', Arial, sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+      <text x="109" y="151.5">1</text>
+      <text x="445" y="151.5">2</text>
+      <text x="997" y="151.5">3</text>
+      <text x="1177" y="151.5">4</text>
+      <text x="1369" y="151.5">5</text>
+    </g>
+    <g id="ribbon-labels" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" font-weight="600" letter-spacing="2" fill="#1A1917">
+      <text x="134" y="151.5">QUERY</text>
+      <text x="470" y="151.5">RETRIEVE</text>
+      <text x="1022" y="151.5">FUSE</text>
+      <text x="1202" y="151.5">RERANK</text>
+      <text x="1394" y="151.5">RETURN</text>
+    </g>
+  </g>
+  <g id="pipeline-lavis">
+    <rect id="vault-shadow-reveal" x="427" y="171" width="514" height="362" fill="#4A463F" fill-opacity="0.28"/>
+    <rect id="vault-waterline" x="429.5" y="173.5" width="509" height="357" fill="none" stroke="#3E665F" stroke-width="1"/>
+    <path id="card-fills" d="M96,176h264v208h-264z M96,408h264v120h-264z M432,176h504v352h-504z M984,212h156v296h-156z M1164,212h168v204h-168z M1356,212h172v296h-172z" fill="#FFFFFF"/>
+    <path id="bevel-shadows" d="M360,176l3,3v208h-264l-3,-3h264z M360,408l3,3v120h-264l-3,-3h264z M676,212l3,3v136h-228l-3,-3h228z M920,212l3,3v136h-228l-3,-3h228z M676,372l3,3v136h-228l-3,-3h228z M920,372l3,3v136h-228l-3,-3h228z M1140,212l3,3v296h-156l-3,-3h156z M1332,212l3,3v204h-168l-3,-3h168z M1528,212l3,3v296h-172l-3,-3h172z" fill="#4A463F" fill-opacity="0.16"/>
+    <path id="chamber-recess-tint" d="M448,212h228v136h-228z M692,212h228v136h-228z M448,372h228v136h-228z M692,372h228v136h-228z M984,316h156v96h-156z" fill="#4A463F" fill-opacity="0.08"/>
+    <path id="passage-preview-cards" d="M1370,382h144v24h-144z M1370,416h144v24h-144z M1370,450h144v24h-144z" fill="#E9E3D3"/>
+    <rect id="reranker-off-by-default-hatch" x="1164" y="212" width="168" height="24" fill="url(#hatch-off-by-default)"/>
+  </g>
+  <g id="pipeline-ink" fill="none" stroke="#1A1917">
+    <path id="stage-card-frames" d="M96,176h264v208h-264z M984,212h156v296h-156z M1164,212h168v204h-168z M1356,212h172v296h-172z" stroke-width="1.35"/>
+    <rect id="deep-search-optional-frame" x="96" y="408" width="264" height="120" stroke-width="0.85" stroke-dasharray="2 6"/>
+    <rect id="vault-cut-wall" x="432" y="176" width="504" height="352" stroke-width="2.2"/>
+    <path id="chamber-frames" d="M448,212h228v136h-228z M692,212h228v136h-228z M448,372h228v136h-228z M692,372h228v136h-228z M1164,236h168" stroke="#262626" stroke-width="0.85"/>
+    <path id="reranker-base-notch" d="M1164,502V508H1226v-6h6v-4h4v-2h24v2h4v4h6v6H1332V502" stroke="#262626" stroke-width="0.85"/>
+    <path id="passage-preview-frames" d="M1370.25,382.25h143.5v23.5h-143.5z M1370.25,416.25h143.5v23.5h-143.5z M1370.25,450.25h143.5v23.5h-143.5z" stroke="#262626" stroke-width="0.5"/>
+    <path id="passage-preview-lines" d="M1378,391.5h128 M1378,397.5h94 M1378,425.5h128 M1378,431.5h108 M1378,459.5h128 M1378,465.5h80" stroke="#66635C" stroke-width="0.85"/>
+    <g id="datum">
+      <path d="M96,564 H1528" stroke-width="2"/>
+      <path d="M96,564l-10,-6v12z" fill="#1A1917" stroke="none"/>
+    </g>
+  </g>
+  <g id="pipeline-connectors" fill="none">
+    <g id="wall-openings">
+      <path d="M426.8,258H433.2 M426.8,418H433.2" stroke="#F7F6F2" stroke-width="5.4"/>
+      <path d="M426.8,361H433.2" stroke="#F7F6F2" stroke-width="13.4"/>
+    </g>
+    <g id="plumb-drops">
+      <path d="M228,528V556 M684,529V556 M1062,508V556 M1248,496V556 M1442,508V556" stroke="#1A1917" stroke-width="0.6"/>
+      <polygon points="225.5,556 230.5,556 228,562.6" fill="#1A1917"/>
+      <polygon points="681.5,556 686.5,556 684,562.6" fill="#1A1917"/>
+      <polygon points="1059.5,556 1064.5,556 1062,562.6" fill="#1A1917"/>
+      <polygon points="1245.5,556 1250.5,556 1248,562.6" fill="#1A1917"/>
+      <polygon points="1439.5,556 1444.5,556 1442,562.6" fill="#1A1917"/>
+    </g>
+    <g id="parallel-entries" stroke="#1A1917" stroke-width="1.35">
+      <path id="entry-query" d="M360,312H387"/>
+      <path id="entry-deep-search" d="M362,468H388" stroke-dasharray="2 6"/>
+    </g>
+    <g id="signal-lanes" stroke="#1A1917" stroke-width="1.35">
+      <path id="lane-a-exact" d="M396,258H448"/>
+      <path id="lane-b-lexical" d="M396,357H685V258H692" stroke-dasharray="9 3"/>
+      <path id="lane-c-semantic" d="M396,418H448" stroke-dasharray="8 3 2 3"/>
+      <path id="lane-d-visual" d="M396,365H685V418H692" stroke-width="1.9" stroke-dasharray="0.01 3.99" stroke-linecap="round"/>
+    </g>
+    <path id="parallel-trunk" d="M396,258V468" stroke="#1A1917" stroke-width="2" stroke-linecap="square"/>
+    <g id="signal-collectors" stroke="#1A1917" stroke-width="1.35">
+      <path id="collect-a-exact" d="M960,288H936"/>
+      <path id="collect-b-lexical" d="M960,336H936" stroke-dasharray="9 3"/>
+      <path id="collect-c-semantic" d="M960,384H936" stroke-dasharray="8 3 2 3"/>
+      <path id="collect-d-visual" d="M960,432H936" stroke-width="1.9" stroke-dasharray="0.01 3.99" stroke-linecap="round"/>
+      <path id="collector-trunk" d="M960,288V432" stroke-width="2" stroke-linecap="square"/>
+      <path id="collector-to-fusion" d="M960,360H977"/>
+    </g>
+    <g id="stage-links" stroke="#1A1917" stroke-width="1.35">
+      <path id="fusion-to-reranker" d="M1140,312H1157"/>
+      <path id="reranker-to-passages" d="M1332,312H1349"/>
+    </g>
+    <path id="bypass-when-off" d="M1152,312V452H1344V312" stroke="#1A1917" stroke-width="1" stroke-dasharray="4 4"/>
+    <g id="arrowheads" fill="#1A1917" stroke="none">
+      <polygon points="393.4,312 386.4,309.2 386.4,314.8"/>
+      <polygon points="394.6,468 387.6,465.2 387.6,470.8"/>
+      <polygon points="425.5,258 419.5,255.5 419.5,260.5"/>
+      <polygon points="425.5,357 419.5,354.5 419.5,359.5"/>
+      <polygon points="425.5,365 419.5,362.5 419.5,367.5"/>
+      <polygon points="425.5,418 419.5,415.5 419.5,420.5"/>
+      <polygon points="983.4,360 976.4,357.2 976.4,362.8"/>
+      <polygon points="1163.4,312 1156.4,309.2 1156.4,314.8"/>
+      <polygon points="1355.4,312 1348.4,309.2 1348.4,314.8"/>
+      <polygon points="1344,317 1341.4,323.5 1346.6,323.5"/>
+    </g>
+  </g>
+  <g id="pipeline-pivots">
+    <g id="signal-status-pivots">
+      <circle id="pivot-a-always-on" cx="448" cy="258" r="4.2" fill="#1A1917"/>
+      <circle id="pivot-b-always-on" cx="692" cy="258" r="4.2" fill="#1A1917"/>
+      <g id="pivot-c-neural-model">
+        <circle cx="448" cy="418" r="3.7" fill="#FFFFFF" stroke="#1A1917" stroke-width="1"/>
+        <path d="M448,413.8A4.2,4.2 0 0 0 448,422.2Z" fill="#1A1917"/>
+      </g>
+      <g id="pivot-d-neural-model">
+        <circle cx="692" cy="418" r="3.7" fill="#FFFFFF" stroke="#1A1917" stroke-width="1"/>
+        <path d="M692,413.8A4.2,4.2 0 0 0 692,422.2Z" fill="#1A1917"/>
+      </g>
+    </g>
+    <circle id="pivot-bypass-ring" cx="1248" cy="452" r="5" fill="#F7F6F2" stroke="#1A1917" stroke-width="1.35"/>
+    <g id="brass-joints">
+      <circle cx="396" cy="312" r="2.2" fill="#907521" stroke="#78590F" stroke-width="0.5"/>
+      <path d="M394.7,311.7A1.3,1.3 0 0 1 395.7,310.7" fill="none" stroke="#E9E3D3" stroke-width="0.6" stroke-linecap="round"/>
+      <circle cx="960" cy="360" r="2.2" fill="#907521" stroke="#78590F" stroke-width="0.5"/>
+      <path d="M958.7,359.7A1.3,1.3 0 0 1 959.7,358.7" fill="none" stroke="#E9E3D3" stroke-width="0.6" stroke-linecap="round"/>
+      <circle cx="1152" cy="312" r="2.2" fill="#907521" stroke="#78590F" stroke-width="0.5"/>
+      <path d="M1150.7,311.7A1.3,1.3 0 0 1 1151.7,310.7" fill="none" stroke="#E9E3D3" stroke-width="0.6" stroke-linecap="round"/>
+      <circle cx="1344" cy="312" r="2.2" fill="#907521" stroke="#78590F" stroke-width="0.5"/>
+      <path d="M1342.7,311.7A1.3,1.3 0 0 1 1343.7,310.7" fill="none" stroke="#E9E3D3" stroke-width="0.6" stroke-linecap="round"/>
+    </g>
+  </g>
+  <g id="pipeline-typography">
+    <g id="type-headings" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1" fill="#1A1917">
+      <text x="110" y="198">QUERY &amp; SCOPE</text>
+      <text x="110" y="430">OPTIONAL DEEP SEARCH</text>
+      <text x="448" y="198">ENCRYPTED <tspan font-family="Consolas, 'Courier New', monospace" letter-spacing="0">plato.db</tspan> · FOUR EQUAL LOCAL SIGNALS</text>
+      <text x="462" y="234">A · EXACT IDENTIFIER</text>
+      <text x="706" y="234">B · LEXICAL BM25</text>
+      <text x="462" y="394">C · SEMANTIC EMBEDDINGS</text>
+      <text x="706" y="394">D · VISUAL PAGE BANDS</text>
+      <text x="998" y="234">FUSION</text>
+      <text x="1178" y="256">OPTIONAL RERANKER</text>
+      <text x="1370" y="234">GROUNDED PASSAGES</text>
+    </g>
+    <g id="type-titles" font-family="Georgia, 'Times New Roman', serif" font-size="13" fill="#1A1917">
+      <text x="110" y="230" font-size="14">Scholar query</text>
+      <text x="110" y="320" font-size="14">Library scope filters</text>
+      <text x="110" y="462" font-size="14">Up to 25 sub-queries</text>
+      <text x="462" y="262">Exact identifier admission</text>
+      <text x="706" y="262">Weighted keyword ranking</text>
+      <text x="462" y="422">Multilingual meaning match</text>
+      <text x="706" y="422">Page-image match</text>
+      <text x="998" y="262" font-size="12">Reciprocal Rank Fusion</text>
+      <text x="998" y="342" font-size="12">Exact-Union</text>
+      <text x="998" y="438" font-size="12">MMR diversity &amp;</text>
+      <text x="998" y="456" font-size="12">near-duplicate collapse</text>
+      <text x="1178" y="282" font-size="12">Local cross-encoder</text>
+      <text x="1370" y="262" font-size="12">Ranked passages</text>
+      <text x="1248" y="478" text-anchor="middle" font-size="11" font-style="italic">Bypass when off</text>
+    </g>
+    <g id="type-body" font-family="'Segoe UI', Arial, sans-serif" font-size="10.5" fill="#4A463F">
+      <text x="110" y="250" font-size="11">Prose question</text>
+      <text x="110" y="266" font-size="11">Exact DOI / arXiv / ISBN / citation key</text>
+      <text x="110" y="282" font-size="11">Highlighted passage</text>
+      <text x="110" y="482" font-size="11">Enters all four signals in parallel</text>
+      <text x="920" y="198" text-anchor="end" font-size="10" fill="#3E665F">AEGIS-256 at rest</text>
+      <text x="462" y="282">DOI <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×10</tspan> · citation key <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×10</tspan></text>
+      <text x="462" y="298">Prioritized ahead of fuzzy ranking</text>
+      <text x="706" y="282">title <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×5</tspan> · abstract <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×3</tspan> · authors <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×2</tspan></text>
+      <text x="706" y="298">captions <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×2</tspan> · full text <tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">×1</tspan></text>
+      <text x="706" y="314">Script &amp; diacritic folding</text>
+      <text x="706" y="330" font-size="10">Arabic, Persian, Hebrew, Greek, Cyrillic</text>
+      <text x="462" y="458">1,024-d INT8 · 100+ languages</text>
+      <text x="462" y="474">On-device WebGPU or CPU</text>
+      <text x="706" y="442"><tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">8</tspan> bands/page (<tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">16</tspan> optional)</text>
+      <text x="706" y="458">Native local PDF extraction</text>
+      <text x="706" y="474">Zero raw images stored</text>
+      <text x="998" y="296">keyword prior</text>
+      <text x="998" y="376">semantic : lexical</text>
+      <text x="998" y="392">prose blend</text>
+      <text x="1178" y="340">280 MB FP16 · opt-in,</text>
+      <text x="1178" y="356">off by default</text>
+      <text x="1178" y="380"><tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">0.70</tspan> rerank /</text>
+      <text x="1178" y="396"><tspan font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">0.30</tspan> fused blend</text>
+      <text x="1370" y="278">returned to Zotero</text>
+      <text x="1370" y="308">Direct page links</text>
+      <text x="1370" y="340">Respects PDF page labels</text>
+      <text x="1370" y="370">Bounded page previews</text>
+    </g>
+    <g id="type-mono" font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#1A1917">
+      <text x="110" y="340" font-size="10.5">collection · tag · year</text>
+      <text x="462" y="442">pplx-embed-v2-context-0.6b</text>
+      <text x="998" y="280">RRF k=10</text>
+      <text x="998" y="360">70:30</text>
+      <text x="1178" y="300">granite-embedding-</text>
+      <text x="1178" y="316">reranker-english-r2</text>
+      <text x="1370" y="324">zotero://open-pdf</text>
+    </g>
+    <g id="type-lane-keys" font-family="Georgia, 'Times New Roman', serif" font-size="10" font-style="italic" fill="#78590F" text-anchor="middle">
+      <text x="407" y="253.5">A</text>
+      <text x="407" y="352.5">B</text>
+      <text x="407" y="376">D</text>
+      <text x="407" y="413.5">C</text>
+      <text x="948.5" y="283.5" font-size="9.5">A</text>
+      <text x="948.5" y="331.5" font-size="9.5">B</text>
+      <text x="948.5" y="379.5" font-size="9.5">C</text>
+      <text x="948.5" y="427.5" font-size="9.5">D</text>
+    </g>
+    <g id="type-annotations" font-family="'Segoe UI', Arial, sans-serif" font-size="9" letter-spacing="1.2" fill="#66635C">
+      <text x="386" y="390" text-anchor="middle" transform="rotate(-90 386 390)">PARALLEL RETRIEVAL</text>
+    </g>
+  </g>
+  <g id="lower-specimens">
+    <g id="specimen-bm25-field-weights">
+      <rect id="bm25-panel" x="96" y="588" width="264" height="228" fill="#FFFFFF"/>
+      <rect id="bm25-header-rule" x="96" y="619" width="264" height="3" fill="#E9E3D3"/>
+      <rect id="bm25-frame" x="96" y="588" width="264" height="228" fill="none" stroke="#262626" stroke-width="0.85"/>
+      <text x="110" y="609" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1" fill="#1A1917">BM25 FIELD WEIGHTS</text>
+      <text x="346" y="609" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="9" letter-spacing="1.2" fill="#66635C">SIGNAL <tspan font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" letter-spacing="0" fill="#78590F">B</tspan></text>
+      <path id="bm25-baseline" d="M110,712.25H119 M145,712.25H167 M193,712.25H215 M241,712.25H263 M289,712.25H311 M337,712.25H346" fill="none" stroke="#1A1917" stroke-width="0.5"/>
+      <path id="bm25-pillar-bodies" d="M119,642V712A13,4 0 0 0 145,712V642A13,4 0 0 0 119,642Z M167,670V712A13,4 0 0 0 193,712V670A13,4 0 0 0 167,670Z M215,684V712A13,4 0 0 0 241,712V684A13,4 0 0 0 215,684Z M263,684V712A13,4 0 0 0 289,712V684A13,4 0 0 0 263,684Z M311,698V712A13,4 0 0 0 337,712V698A13,4 0 0 0 311,698Z" fill="url(#hatch-pillar)" stroke="#1A1917" stroke-width="0.85"/>
+      <g id="bm25-pillar-caps" fill="#FFFFFF" stroke="#1A1917" stroke-width="0.85">
+        <ellipse cx="132" cy="642" rx="13" ry="4"/>
+        <ellipse cx="180" cy="670" rx="13" ry="4"/>
+        <ellipse cx="228" cy="684" rx="13" ry="4"/>
+        <ellipse cx="276" cy="684" rx="13" ry="4"/>
+        <ellipse cx="324" cy="698" rx="13" ry="4"/>
+      </g>
+      <g id="bm25-field-names" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#262626" text-anchor="middle">
+        <text x="132" y="731">title</text>
+        <text x="180" y="731">abstract</text>
+        <text x="228" y="731">authors</text>
+        <text x="276" y="731">captions</text>
+        <text x="324" y="731">full text</text>
+      </g>
+      <g id="bm25-field-weights" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917" text-anchor="middle">
+        <text x="132" y="745">×5</text>
+        <text x="180" y="745">×3</text>
+        <text x="228" y="745">×2</text>
+        <text x="276" y="745">×2</text>
+        <text x="324" y="745">×1</text>
+      </g>
+      <g id="bm25-captions" font-family="'Segoe UI', Arial, sans-serif" font-size="10" fill="#4A463F">
+        <text x="110" y="767" fill="#262626">Script &amp; diacritic folding:</text>
+        <text x="110" y="781">Arabic, Persian, Hebrew, Greek, Cyrillic</text>
+        <text x="110" y="799" font-family="Georgia, 'Times New Roman', serif" font-style="italic" fill="#66635C">Exact DOI &amp; citation key weighted ×10 in Signal A</text>
+      </g>
+    </g>
+    <g id="specimen-eight-band-folio">
+      <rect id="folio-panel" x="384" y="588" width="364" height="228" fill="#FFFFFF"/>
+      <rect id="folio-header-rule" x="384" y="619" width="364" height="3" fill="#E9E3D3"/>
+      <rect id="folio-frame" x="384" y="588" width="364" height="228" fill="none" stroke="#262626" stroke-width="0.85"/>
+      <text x="398" y="609" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1" fill="#1A1917">EIGHT-BAND FOLIO</text>
+      <text x="734" y="609" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="9" letter-spacing="1.2" fill="#66635C">SIGNAL <tspan font-family="Georgia, 'Times New Roman', serif" font-size="11" font-style="italic" letter-spacing="0" fill="#78590F">D</tspan></text>
+      <rect id="folio-page-sheet" x="420" y="652" width="64" height="136" fill="#FFFFFF"/>
+      <g id="folio-band-tones" fill="#4A463F">
+        <rect x="424" y="656" width="56" height="32" fill-opacity="0.08"/>
+        <rect x="424" y="688" width="56" height="32" fill-opacity="0.16"/>
+        <rect x="424" y="720" width="56" height="32" fill-opacity="0.28"/>
+        <rect x="424" y="752" width="56" height="32" fill-opacity="0.44"/>
+      </g>
+      <g id="folio-ink" fill="none" stroke="#1A1917" stroke-width="0.5">
+        <rect x="420" y="652" width="64" height="136" stroke-width="0.85"/>
+        <rect x="423.75" y="655.75" width="56.5" height="128.5"/>
+        <path id="folio-band-rules" d="M424,672.25h56 M424,688.25h56 M424,704.25h56 M424,720.25h56 M424,736.25h56 M424,752.25h56 M424,768.25h56"/>
+        <path id="folio-bracket-eight" d="M412.25,656V784.5 M407,656.25h5.25 M407,672.25h5.25 M407,688.25h5.25 M407,704.25h5.25 M407,720.25h5.25 M407,736.25h5.25 M407,752.25h5.25 M407,768.25h5.25 M407,784.25h5.25"/>
+        <path id="folio-scale-sixteen" d="M492.25,656V784.5 M492.25,656.25h4 M492.25,664.25h4 M492.25,672.25h4 M492.25,680.25h4 M492.25,688.25h4 M492.25,696.25h4 M492.25,704.25h4 M492.25,712.25h4 M492.25,720.25h4 M492.25,728.25h4 M492.25,736.25h4 M492.25,744.25h4 M492.25,752.25h4 M492.25,760.25h4 M492.25,768.25h4 M492.25,776.25h4 M492.25,784.25h4" stroke="#66635C"/>
+      </g>
+      <path id="folio-sixteen-optional-tick" d="M488,784.25H518" fill="none" stroke="#907521" stroke-width="1.35"/>
+      <g id="folio-band-numbers" font-family="Consolas, 'Courier New', monospace" font-size="9" fill="#4A463F" text-anchor="end">
+        <text x="404" y="667">1</text>
+        <text x="404" y="683">2</text>
+        <text x="404" y="699">3</text>
+        <text x="404" y="715">4</text>
+        <text x="404" y="731">5</text>
+        <text x="404" y="747">6</text>
+        <text x="404" y="763">7</text>
+        <text x="404" y="779">8</text>
+      </g>
+      <text id="folio-sixteen-optional-label" x="524" y="787.5" font-family="Consolas, 'Courier New', monospace" font-size="10" fill="#78590F">16 optional</text>
+      <path id="folio-copy-rules" d="M524,672.25H734 M524,704.25H734 M524,736.25H734 M524,768.25H734" fill="none" stroke="#D8D4CC" stroke-width="0.5"/>
+      <g id="folio-copy" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#262626">
+        <text x="524" y="660"><tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">8</tspan> horizontal bands per page (default)</text>
+        <text x="524" y="692"><tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#78590F">16</tspan> bands optional for finer localization</text>
+        <text x="524" y="724">Captures figures, tables, equations, scans</text>
+        <text x="524" y="756">Vectors in <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">plato.db</tspan> — zero raw images</text>
+      </g>
+    </g>
+    <g id="specimen-pipeline-ledger">
+      <rect id="ledger-panel" x="772" y="588" width="756" height="228" fill="#FFFFFF"/>
+      <rect id="ledger-header-rule" x="772" y="619" width="756" height="3" fill="#E9E3D3"/>
+      <path id="ledger-row-tones" d="M772,670h756v49h-756z M772,767h756v49h-756z" fill="#E9E3D3"/>
+      <path id="ledger-row-rules" d="M772,670.25h756 M772,719.25h756 M772,767.25h756" fill="none" stroke="#66635C" stroke-width="0.5"/>
+      <path id="ledger-column-rule" d="M1150.25,622V816" fill="none" stroke="#66635C" stroke-width="0.5"/>
+      <rect id="ledger-frame" x="772" y="588" width="756" height="228" fill="none" stroke="#262626" stroke-width="0.85"/>
+      <text x="786" y="609" font-family="'Segoe UI', Arial, sans-serif" font-size="11" font-weight="600" letter-spacing="1" fill="#1A1917">PIPELINE LEDGER · KEYS A–H</text>
+      <g id="ledger-index-letters" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-style="italic" fill="#78590F">
+        <text x="788" y="650">A</text>
+        <text x="788" y="698.5">B</text>
+        <text x="788" y="747">C</text>
+        <text x="788" y="795.5">D</text>
+        <text x="1166" y="650">E</text>
+        <text x="1166" y="698.5">F</text>
+        <text x="1166" y="747">G</text>
+        <text x="1166" y="795.5">H</text>
+      </g>
+      <g id="ledger-entries" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="#262626">
+        <text x="810" y="650">Exact identifier (DOI <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">×10</tspan>, citation key <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">×10</tspan>)</text>
+        <text x="810" y="698.5">Lexical BM25 (diacritic &amp; script folding)</text>
+        <text x="810" y="747">Semantic (<tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">pplx-embed-v2-context-0.6b</tspan>, <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">1,024-d</tspan>)</text>
+        <text x="810" y="795.5">Visual (<tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">8</tspan> or <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">16</tspan> PDF bands, zero raw images)</text>
+        <text x="1188" y="650">Fusion (<tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">RRF k=10</tspan>, <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">70:30</tspan> Exact-Union, MMR)</text>
+        <text x="1188" y="698.5">Optional <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">granite-embedding-reranker-english-r2</tspan></text>
+        <text x="1188" y="747">Grounded <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">zotero://open-pdf</tspan> (page labels)</text>
+        <text x="1188" y="795.5">Encrypted <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#1A1917">plato.db</tspan> (AEGIS-256 at rest)</text>
+      </g>
+    </g>
+  </g>
+  <g id="colophon">
+    <text x="96" y="848" font-family="Georgia, 'Times New Roman', serif" font-size="11" fill="#1A1917">Evaluated across 34 retrieval suites without DOI lookups (17,808 queries) · local encrypted <tspan font-family="Consolas, 'Courier New', monospace" font-size="10.5">plato.db</tspan> · zero cloud calls</text>
+  </g>
+</svg>

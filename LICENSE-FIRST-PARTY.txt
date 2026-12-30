@@ -1,0 +1,39 @@
+Platonic Search — First-Party Software License Notice
+
+Copyright (c) 2026 Platoverse / Taha Rauf. All rights reserved.
+
+Platonic Search — including the Zotero add-on (`plato.xpi` and `plato-offline.xpi`), the search engine
+(`plato-sidecar`), the document extractor (`plato-pdf-extract`), the Platonic CLI
+(`platonic`), the Platonic MCP server (`platonic mcp serve`), and their accompanying
+installers and release workflows — is proprietary software.
+
+You may download and use official release binaries and packages from
+https://github.com/Platoverse/Platonic-Search on your own computers for personal,
+academic, or organizational research use, without fee. Redistribution of modified
+binaries, re-packaging under another name, or commercial resale requires prior
+written permission from the copyright holder.
+
+The software and any bundled third-party runtimes are provided "as is", without
+warranty of any kind, express or implied, including merchantability, fitness for a
+particular purpose, and non-infringement, on behalf of the copyright holder and its
+suppliers (including Microsoft Corporation for bundled Microsoft Distributable Code).
+To the maximum extent permitted by applicable law, neither the copyright holder nor
+its suppliers are liable for any indirect, incidental, special, consequential, or
+lost-profits damages arising from use of the software, and any remaining liability
+of suppliers is limited as stated in their applicable terms (including direct damages
+up to U.S. $5.00 where applicable under Microsoft license terms).
+
+Bundled Microsoft Distributable Code (specifically `dxcompiler.dll` and the Microsoft
+Visual C++ runtime libraries under `vcrt/*.dll` in Windows payloads) is included
+solely for use as part of Platonic Search on Windows. Except to the extent permitted
+by applicable law or by separate open-source license terms printed in
+THIRD-PARTY-NOTICES.txt, you may not extract or redistribute those bundled Microsoft
+components as a standalone offering, remove or alter their notices, or reverse
+engineer, decompile, or disassemble them.
+
+Separate license terms apply to:
+- Public documentation and archive metadata in this repository: licensed under
+  Creative Commons Attribution 4.0 International (CC-BY-4.0); see
+  LICENSE-DOCS-CC-BY-4.0.txt.
+- Third-party open-source components, native runtimes, and models shipped alongside
+  official releases: governed by their respective licenses in THIRD-PARTY-NOTICES.txt.

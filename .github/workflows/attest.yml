@@ -15,7 +15,7 @@ name: Attest
 # the builder of files it only downloads. VERIFY.md says what a check shows and what it does not.
 #
 # WHEN IT RUNS. When a release is published (`published` covers a pre-release too), or by hand for a tag. The source
-# repository's release step (scripts/publish-release.mjs) publishes a release only after its three files are uploaded and
+# repository's release step (scripts/publish-release.mjs) publishes a release only after its release files are uploaded and
 # read back, so for those the first poll finds them all; a release made by hand, or by a tool that creates the release and
 # then uploads, exists before its files do. So the first step waits, up to 90 polls 20 seconds apart, until the release
 # carries SHA256SUMS, which lists at least one file, and every file it lists. The release tagged `release`,

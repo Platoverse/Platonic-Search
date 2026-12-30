@@ -1,0 +1,24 @@
+Platonic Search — Documentation License (CC-BY-4.0)
+
+The public documentation and archive metadata in this repository — including
+README.md, BENCHMARKS.md, INSTITUTIONAL.md, POLICIES.md, VERIFY.md, TESTING.md,
+SECURITY.md, CODE_OF_CONDUCT.md, and CITATION.cff — are licensed under the
+Creative Commons Attribution 4.0 International License (CC-BY-4.0).
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Summary (not a substitute for the license):
+- You are free to share (copy and redistribute the documentation in any medium
+  or format) and adapt (remix, transform, and build upon the documentation) for
+  any purpose, provided you give appropriate credit, provide a link to the
+  license, and indicate if changes were made.
+
+Scope boundary:
+- This CC-BY-4.0 license applies ONLY to the public documentation and release
+  archive metadata listed above.
+- It does NOT apply to the Platonic Search software binaries, Zotero add-on
+  (`plato.xpi` and `plato-offline.xpi`), search engine (`plato-sidecar`), extractor (`plato-pdf-extract`),
+  or Platonic CLI (`platonic`), which are proprietary software governed by
+  LICENSE-FIRST-PARTY.txt.
+- Third-party open-source components and models remain governed by their own
+  licenses listed in THIRD-PARTY-NOTICES.txt.
